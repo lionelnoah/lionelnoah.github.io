@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Photon2Pixel · Stage 1 八站交互虚拟实验室</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
+      --text: #0f172a; --text-muted: #475569; --border: #e2e8f0;
+      --accent: #6366f1; --accent-soft: rgba(99, 102, 241, 0.1);
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    html[data-theme="dark"] {
+      --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+      --text: #e2e8f0; --text-muted: #94a3b8; --border: #263244;
+      --accent: #818cf8; --accent-soft: rgba(129, 140, 248, 0.14);
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .topbar { position: sticky; top: 0; z-index: 100; background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; box-shadow: var(--shadow); }
+    @media (max-width: 1120px) { .topbar { position: static; } }
+    .btn { border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-xs { padding: 3px 9px; font-size: 11.5px; margin-left: 6px; }
+    .lab-tabs { display: flex; flex-wrap: wrap; gap: 5px; flex: 1; }
+    .lab-tab { border: 1px solid var(--border); background: transparent; color: var(--text-muted); padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .lab-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .wrap { max-width: 1260px; margin: 0 auto; padding: 20px 18px 56px; }
+    .lab-panel { display: none; }
+    .lab-panel.active { display: block; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; box-shadow: var(--shadow); margin-bottom: 20px; }
+    .card h2 { margin: 0 0 6px; font-size: 1.28rem; }
+    .card p.lead { margin: 0 0 14px; color: var(--text-muted); font-size: 13px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .ctrl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; padding: 13px; background: var(--surface-alt); border-radius: 10px; border: 1px solid var(--border); margin-bottom: 14px; }
+    .ctrl label { display: flex; justify-content: space-between; font-size: 11.8px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    .ctrl input[type="range"], .ctrl select, .ctrl input[type="number"] { width: 100%; accent-color: var(--accent); }
+    .ctrl select, .ctrl input[type="number"] { padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 12px; font-weight: 600; }
+    .ctrl input.mipi-num { padding: 5px 3px; text-align: center; font-variant-numeric: tabular-nums; appearance: textfield; -moz-appearance: textfield; }
+    .ctrl input.mipi-num::-webkit-outer-spin-button, .ctrl input.mipi-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .kpi-row { display: flex; flex-wrap: wrap; gap: 9px; margin: 10px 0 14px; }
+    .kpi { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 6px 11px; font-size: 12px; }
+    .kpi b { color: var(--accent); }
+    .viz-box { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: var(--surface-alt); text-align: center; }
+    .viz-box h4 { margin: 0 0 8px; font-size: 12px; color: var(--text-muted); }
+    canvas { image-rendering: pixelated; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; max-width: 100%; height: auto; }
+    svg.plot { width: 100%; height: auto; background: #ffffff; border-radius: 8px; border: 1px solid var(--border); display: block; }
+
+    .concept-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+    .concept-pill { font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(99, 102, 241, 0.35); background: rgba(99, 102, 241, 0.08); color: inherit; cursor: pointer; transition: all 0.15s ease; }
+    .concept-pill:hover { border-color: rgba(99, 102, 241, 0.75); background: rgba(99, 102, 241, 0.16); }
+    .concept-pill.active { background: #4f46e5; border-color: #4f46e5; color: #fff; box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25); }
+    .concept-note { padding: 10px 12px; border-radius: 8px; border-left: 4px solid #4f46e5; background: rgba(79, 70, 229, 0.08); font-size: 12.5px; line-height: 1.6; margin-bottom: 12px; }
+    .power-box { padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.3); background: rgba(148, 163, 184, 0.06); margin-bottom: 12px; }
+    .power-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    .power-track { display: flex; height: 18px; border-radius: 999px; overflow: hidden; background: rgba(148, 163, 184, 0.18); border: 1px solid rgba(148, 163, 184, 0.35); }
+    .power-seg-u { background: linear-gradient(90deg, #f59e0b, #fbbf24); color: #1e293b; font-size: 10.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; transition: width 0.18s ease; }
+    .power-seg-v { background: linear-gradient(90deg, #10b981, #059669); color: #fff; font-size: 10.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; transition: width 0.18s ease; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="btn" href="/">← 博客首页</a>
+    <a class="btn" href="/categories/ISP/">📚 ISP 分类归档</a>
+    <a class="btn" id="docJumpBtn" href="reader.html?doc=app">📖 对应教材章节</a>
+    <div class="lab-tabs">
+      <button class="lab-tab active" data-lab="lab0" onclick="selectLab('lab0')">🔭 Lab 00 · 几何/波/量子</button>
+      <button class="lab-tab" data-lab="lab1" onclick="selectLab('lab1')">💡 Lab 01 · 光源与色彩</button>
+      <button class="lab-tab" data-lab="lab2" onclick="selectLab('lab2')">📐 Lab 02 · 辐射/BRDF/MTF</button>
+      <button class="lab-tab" data-lab="lab3" onclick="selectLab('lab3')">🔬 Lab 03 · CRA/硅深/红外</button>
+      <button class="lab-tab" data-lab="lab4" onclick="selectLab('lab4')">📡 Lab 04 · 4T/快门/PTC</button>
+      <button class="lab-tab" data-lab="lab5" onclick="selectLab('lab5')">✨ Lab 05 · 噪声/采样/CNR</button>
+      <button class="lab-tab" data-lab="lab6" onclick="selectLab('lab6')">📸 Lab 06 · RAW/BLC/PWL</button>
+      <button class="lab-tab" data-lab="lab7" onclick="selectLab('lab7')">🟩 Lab 07 · Bayer/FFT/偏振</button>
+    </div>
+    <button class="btn" id="themeBtn" onclick="toggleTheme()">🌙 深色</button>
+  </header>
+
+  <main class="wrap">
+    <!-- ==================== LAB 0 ==================== -->
+    <section class="lab-panel active" id="lab0">
+      <div class="card">
+        <h2>Lab 00A · 几何光学概念实验室（主平面 H/H' · F' vs 像面 v · 景深 CoC · 物方远心）</h2>
+        <p class="lead">对应 <b>主文 §5</b> 与 <b>附文 A1.1 / A6.1 / A6.5</b>：点击下方概念胶囊，亲眼验证焦距、主平面、物距变像面动、景深衍射冲突及远心镜头平行主光线原理。</p>
+        <div class="concept-pills" id="l0ConceptPills">
+          <button type="button" class="concept-pill active" data-concept="all" onclick="Lab0.setOpticsConcept('all')">🔍 全景总览</button>
+          <button type="button" class="concept-pill" data-concept="converge" onclick="Lab0.setOpticsConcept('converge')">1. ∞ 平行光聚 F'</button>
+          <button type="button" class="concept-pill" data-concept="efl" onclick="Lab0.setOpticsConcept('efl')">2. 有效焦距 f (H'→F')</button>
+          <button type="button" class="concept-pill" data-concept="principal" onclick="Lab0.setOpticsConcept('principal')">3. 薄透镜 vs 多片主平面</button>
+          <button type="button" class="concept-pill" data-concept="focal_vs_img" onclick="Lab0.setOpticsConcept('focal_vs_img')">4. F' vs 共轭像面 v</button>
+          <button type="button" class="concept-pill" data-concept="moving_v" onclick="Lab0.setOpticsConcept('moving_v')">5. 改 u 为何动 v</button>
+          <button type="button" class="concept-pill" data-concept="wd" onclick="Lab0.setOpticsConcept('wd')">6. 物距 u vs WD</button>
+          <button type="button" class="concept-pill" data-concept="fov_stop" onclick="Lab0.setOpticsConcept('fov_stop')">7. FOV 与光圈分离</button>
+          <button type="button" class="concept-pill" data-concept="dof_tele" onclick="Lab0.setOpticsConcept('dof_tele')">8. 景深 DoF 与远心镜头</button>
+        </div>
+        <div class="concept-note" id="l0ConceptNote"></div>
+        <div class="ctrl-grid">
+          <div class="ctrl"><label>镜头结构 <span id="l0ArchVal">多片镜头</span></label><select id="l0Arch" onchange="Lab0.runLab0Optics()"><option value="multi" selected>多片镜头 (H ≠ H')</option><option value="thin">薄透镜 (H = H')</option></select></div>
+          <div class="ctrl"><label>传感器模式 <span id="l0SensModeVal">自动合焦</span></label><select id="l0SensMode" onchange="Lab0.runLab0Optics()"><option value="auto" selected>自动对焦（紧跟 v）</option><option value="focal">锁定焦平面 F'（近距模糊）</option><option value="manual">手动偏移 Δv</option></select></div>
+          <div class="ctrl"><label>有效焦距 f <span id="l0FVal">40 mm</span></label><input id="l0F" type="range" min="15" max="85" step="1" value="40" oninput="Lab0.runLab0Optics()"></div>
+          <div class="ctrl"><label>物距 u <span id="l0UVal">125 mm</span></label><input id="l0U" type="range" min="55" max="1000" step="5" value="125" oninput="document.getElementById('l0Inf').checked=false;Lab0.runLab0Optics()"></div>
+          <div class="ctrl"><label>光圈 F-number <span id="l0NVal">f/2.8</span></label><input id="l0N" type="range" min="1.4" max="16" step="0.2" value="2.8" oninput="Lab0.runLab0Optics()"></div>
+          <div class="ctrl"><label>传感器宽 S_w <span id="l0SwVal">12.0 mm</span></label><input id="l0Sw" type="range" min="4.0" max="24.0" step="0.4" value="12.0" oninput="Lab0.runLab0Optics()"></div>
+          <div class="ctrl"><label>前镜筒突出 <span id="l0BarVal">35 mm</span></label><input id="l0Bar" type="range" min="10" max="85" step="5" value="35" oninput="Lab0.runLab0Optics()"></div>
+          <div class="ctrl"><label>手动对焦 Δv <span id="l0DvVal">0.0 mm</span></label><input id="l0Dv" type="range" min="-15" max="15" step="0.5" value="0" oninput="document.getElementById('l0SensMode').value='manual';Lab0.runLab0Optics()"></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px;font-size:12px;font-weight:600;">
+          <label><input id="l0Inf" type="checkbox" onchange="Lab0.runLab0Optics()"> 无穷远平行光 (u→∞)</label>
+          <label><input id="l0ShowInfRef" type="checkbox" checked onchange="Lab0.runLab0Optics()"> 青色 ∞ 参考光</label>
+          <label><input id="l0ShowCanon" type="checkbox" checked onchange="Lab0.runLab0Optics()"> 规范光线交点</label>
+          <label style="color:#059669;"><input id="l0Tele" type="checkbox" onchange="Lab0.runLab0Optics()"> 🔭 物方远心模式（光阑锁在 F'）</label>
+          <button type="button" class="btn" onclick="document.getElementById('l0SensMode').value='auto';document.getElementById('l0Dv').value=0;Lab0.runLab0Optics()">🎯 自动合焦</button>
+          <button type="button" class="btn" onclick="document.getElementById('l0SensMode').value='focal';Lab0.runLab0Optics()">📌 锁在 F'</button>
+        </div>
+        <div class="power-box" id="l0PowerBar"></div>
+        <div class="kpi-row" id="l0Kpi"></div>
+        <div class="grid-2" style="grid-template-columns: minmax(0, 1.9fr) minmax(240px, 1fr);">
+          <div class="viz-box"><h4>实时主平面折光光路图</h4><svg id="l0RaySvg" class="plot" viewBox="0 0 700 350"></svg></div>
+          <div class="viz-box"><h4>模拟传感器实拍取景</h4><canvas id="l0CamCanvas" width="220" height="220"></canvas><p id="l0CamNote" style="font-size:11.5px;color:var(--text-muted);margin:6px 0 0;"></p></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Lab 00B · 光的五种互补模型交互切换（干涉 · 衍射 · 偏振 · 量子 · 半导体）</h2>
+        <p class="lead">对应 <b>附文 A1.2–A1.6</b>：同一束光在几何、波动、偏振、Poisson 光子统计与硅能带跃迁下的即时表现。</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <button class="lab-tab active" data-m="geo" onclick="Lab0.selectModelTab('geo')">1. 几何光学</button>
+          <button class="lab-tab" data-m="wave_int" onclick="Lab0.selectModelTab('wave_int')">2. 波动干涉 &amp; 衍射</button>
+          <button class="lab-tab" data-m="pol" onclick="Lab0.selectModelTab('pol')">3. 偏振 Malus &amp; Brewster</button>
+          <button class="lab-tab" data-m="quantum" onclick="Lab0.selectModelTab('quantum')">4. 量子 Poisson 起伏</button>
+          <button class="lab-tab" data-m="semi" onclick="Lab0.selectModelTab('semi')">5. 半导体带隙与吸收</button>
+        </div>
+        <div class="ctrl-grid" id="l0ModelCtrls"></div>
+        <div class="viz-box"><svg id="l0ModelSvg" class="plot" viewBox="0 0 780 245"></svg></div>
+      </div>
+    </section>
+
+    <!-- ==================== LAB 1 ==================== -->
+    <section class="lab-panel" id="lab1">
+      <div class="card">
+        <h2>Lab 01 · 光源发光机理、5000 K 同温异谱与 Luther–Ives 色彩实验室</h2>
+        <p class="lead">对应 <b>主文 §2</b> 与 <b>附文 A2–A3</b>：对比不同机理光源的光谱形状，揭示“相同色温白灯为何看红物料显色不同”，以及非负相机 CFA 为何离不开 CCM 矩阵。</p>
+        <div class="concept-pills">
+          <button type="button" class="concept-pill active" data-concept="metamerism" onclick="Lab1.setLab1Concept('metamerism')">1. 同温异谱 (Metamerism)</button>
+          <button type="button" class="concept-pill" data-concept="spd" onclick="Lab1.setLab1Concept('spd')">2. 发光机制与 SPD</button>
+          <button type="button" class="concept-pill" data-concept="luther" onclick="Lab1.setLab1Concept('luther')">3. Luther–Ives 与 CCM 噪声</button>
+          <button type="button" class="concept-pill" data-concept="energy_cnt" onclick="Lab1.setLab1Concept('energy_cnt')">4. 单光子能量 ≠ 亮度</button>
+        </div>
+        <div class="concept-note" id="l1ConceptNote"></div>
+        <div class="ctrl-grid">
+          <div class="ctrl"><label>选择光源 SPD</label><select id="l1Src" onchange="Lab1.runLab1()"><option value="blackbody">5200K 连续日光/黑体</option><option value="wled" selected>蓝光+荧光粉白光 LED</option><option value="rgb">RGB 三色窄峰混光白 LED</option><option value="halogen">3000K 卤素白炽灯</option><option value="laser">532nm 窄带单色绿激光</option></select></div>
+          <div class="ctrl"><label>相机 CFA 通道宽带重叠度 σ <span id="l1OverlapVal">36 nm</span></label><input id="l1Overlap" type="range" min="18" max="62" step="2" value="36" oninput="Lab1.runLab1()"></div>
+          <div class="ctrl"><label>A3.2 比较基准</label><select id="l1EnergyMode" onchange="Lab1.runLab1()"><option value="energy" selected>等总辐射光能 0.5 fJ（红光子多 44%）</option><option value="photons">等期望光子数 1,000 γ（电子数相同）</option></select></div>
+        </div>
+        <div class="kpi-row" id="l1Kpi"></div>
+        <div class="grid-2">
+          <div class="viz-box"><h4>光源 SPD vs 相机 CFA 滤光 vs 人眼 V(λ)</h4><svg id="l1SpdSvg" class="plot" viewBox="0 0 740 245"></svg></div>
+          <div class="viz-box"><h4>A3.2 单光子能量 → 光子数 → 电子 → RAW 柱状对照</h4><svg id="l1BarSvg" class="plot" viewBox="0 0 550 215"></svg></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LAB 2 ==================== -->
+    <section class="lab-panel" id="lab2">
+      <div class="card">
+        <h2>Lab 02 · 光子预算接力沙盘、BRDF 工业打光与 PSF → MTF 转化台</h2>
+        <p class="lead">对应 <b>主文 §3–§5</b> 与 <b>附文 A4–A6 / A12.4</b>：从目标照度一步步接力算出 RAW DN；拆解“距离悖论”；旋转照明角用暗场揪出划伤；实时观摩 PSF 变胖如何拖垮 MTF。</p>
+        <div class="concept-pills">
+          <button type="button" class="concept-pill active" data-concept="budget" onclick="Lab2.setLab2Concept('budget')">1. 四段全链路光子预算</button>
+          <button type="button" class="concept-pill" data-concept="paradox" onclick="Lab2.setLab2Concept('paradox')">2. 照明距离 vs 相机距离悖论</button>
+          <button type="button" class="concept-pill" data-concept="brdf" onclick="Lab2.setLab2Concept('brdf')">3. BRDF 明场/暗场打光</button>
+          <button type="button" class="concept-pill" data-concept="psf_mtf" onclick="Lab2.setLab2Concept('psf_mtf')">4. PSF → MTF 对比度塌陷</button>
+        </div>
+        <div class="concept-note" id="l2ConceptNote"></div>
+        <div class="ctrl-grid">
+          <div class="ctrl"><label>目标辐照度 E_obj <span id="l2EobjVal">1.0 W/m²</span></label><input id="l2Eobj" type="range" min="0.2" max="5.0" step="0.2" value="1.0" oninput="Lab2.runLab2()"></div>
+          <div class="ctrl"><label>表面反射率 ρ <span id="l2RhoVal">0.60</span></label><input id="l2Rho" type="range" min="0.1" max="0.95" step="0.05" value="0.6" oninput="Lab2.runLab2()"></div>
+          <div class="ctrl"><label>工作光圈 f/# <span id="l2FnumVal">f/4.0</span></label><input id="l2Fnum" type="range" min="1.4" max="16" step="0.2" value="4.0" oninput="Lab2.runLab2()"></div>
+          <div class="ctrl"><label>曝光时间 t <span id="l2ExpVal">10 ms</span></label><input id="l2Exp" type="range" min="1" max="50" step="1" value="10" oninput="Lab2.runLab2()"></div>
+          <div class="ctrl"><label>距离变化类型</label><select id="l2DistType" onchange="Lab2.runLab2()"><option value="extended" selected>扩展白墙离相机距离 d（恒定！）</option><option value="point">点光源离物体距离 r（1/r² 骤降！）</option></select></div>
+          <div class="ctrl"><label>距离倍率 <span id="l2DistVal">1.0×</span></label><input id="l2Dist" type="range" min="0.5" max="3.0" step="0.1" value="1.0" oninput="Lab2.runLab2()"></div>
+          <div class="ctrl"><label>照明倾斜角 (明场→暗场) <span id="l2LightAngVal">65°</span></label><input id="l2LightAng" type="range" min="5" max="85" step="5" value="65" oninput="Lab2.runLab2()"></div>
+          <div class="ctrl"><label>像面离焦模糊核 <span id="l2DefocVal">2.0 μm</span></label><input id="l2Defoc" type="range" min="0" max="10" step="0.5" value="2.0" oninput="Lab2.runLab2()"></div>
+        </div>
+        <div class="kpi-row" id="l2Kpi"></div>
+        <div class="grid-2">
+          <div class="viz-box"><h4>BRDF 表面划伤打光实拍模拟</h4><canvas id="l2BrdfCanvas" width="220" height="140"></canvas></div>
+          <div class="viz-box"><h4>系统 MTF 对比度保留率曲线</h4><svg id="l2MtfSvg" class="plot" viewBox="0 0 530 218"></svg></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LAB 3 ==================== -->
+    <section class="lab-panel" id="lab3">
+      <div class="card">
+        <h2>Lab 03 · CRA Shading、硅吸收深度 (FSI/BSI/DTI) 与热成像物理边界</h2>
+        <p class="lead">对应 <b>主文 §6–§7</b>、<b>附文 A7–A8</b> 与 <b>附件 01</b>：体验镜头主光线角度失配引起的四角偏色、光子入硅穿透深度与串扰，以及 300 K 室温热辐射为何隐身于硅带隙之外。</p>
+        <div class="concept-pills">
+          <button type="button" class="concept-pill active" data-concept="cra" onclick="Lab3.setLab3Concept('cra')">1. CRA 失配 → Color Shading</button>
+          <button type="button" class="concept-pill" data-concept="si_depth" onclick="Lab3.setLab3Concept('si_depth')">2. 硅吸收深度与 DTI 隔离</button>
+          <button type="button" class="concept-pill" data-concept="thermal_nir" onclick="Lab3.setLab3Concept('thermal_nir')">3. 室温黑体 vs 硅 1.12 eV</button>
+        </div>
+        <div class="concept-note" id="l3ConceptNote"></div>
+        <div class="ctrl-grid">
+          <div class="ctrl"><label>镜头边缘 CRA <span id="l3LensCraVal">34°</span></label><input id="l3LensCra" type="range" min="0" max="40" step="1" value="34" oninput="Lab3.runLab3()"></div>
+          <div class="ctrl"><label>Sensor 微透镜设计 CRA <span id="l3SensCraVal">24°</span></label><input id="l3SensCra" type="range" min="0" max="40" step="1" value="24" oninput="Lab3.runLab3()"></div>
+          <div class="ctrl"><label>入射波长 λ <span id="l3LamVal">850 nm</span></label><input id="l3Lam" type="range" min="400" max="1250" step="25" value="850" oninput="Lab3.runLab3()"></div>
+          <div class="ctrl"><label>像素工艺结构</label><select id="l3SiArch" onchange="Lab3.runLab3()"><option value="fsi">FSI 前照式（金属井遮挡）</option><option value="bsi" selected>BSI 背照式（深层易串扰）</option><option value="dti">BSI + DTI 深槽隔离墙</option></select></div>
+          <div class="ctrl"><label>物体绝对温度 T <span id="l3TempVal">300 K</span></label><input id="l3Temp" type="range" min="250" max="6000" step="50" value="300" oninput="Lab3.runLab3()"></div>
+          <div class="ctrl"><label>滤镜配置</label><select id="l3Filter" onchange="Lab3.runLab3()"><option value="原装内置 IR-cut">原装彩色（内置 IR-cut）</option><option value="内置 IR-cut + 外置 IR-pass">内置 IR-cut + 外置 IR-pass（互相封杀）</option><option value="拆 IR-cut + 850nm 带通" selected>拆掉 IR-cut + 850nm 带通（纯近红外）</option></select></div>
+        </div>
+        <div class="kpi-row" id="l3Kpi"></div>
+        <div class="grid-2">
+          <div class="viz-box"><h4>均匀白墙实拍：Luma 暗角 + Color Shading 偏色</h4><canvas id="l3CraCanvas" width="180" height="140"></canvas></div>
+          <div class="viz-box"><h4>硅截面吸收深度 &amp; 串扰剖面</h4><svg id="l3SiSvg" class="plot" viewBox="0 0 440 232"></svg></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LAB 4 ==================== -->
+    <section class="lab-panel" id="lab4">
+      <div class="card">
+        <h2>Lab 04 · 4T PPD 电荷转移、快门时序、DCG 与 EMVA 1288 PTC 标定台</h2>
+        <p class="lead">对应 <b>主文 §8</b>、<b>附文 A9</b> 与 <b>附件 02</b>：手把手走一遍 4T 势阱 True CDS 消灭 kTC 噪声；用 10 ms 消掉 PWM 频闪条带；利用双帧差分从受 PRNU 污染的数据中反演 K 与满阱。</p>
+        <div class="concept-pills">
+          <button type="button" class="concept-pill active" data-concept="ptc" onclick="Lab4.setLab4Concept('ptc')">1. EMVA 1288 双帧差分 PTC</button>
+          <button type="button" class="concept-pill" data-concept="ppd_cds" onclick="Lab4.setLab4Concept('ppd_cds')">2. 4T PPD 势阱与 True CDS</button>
+          <button type="button" class="concept-pill" data-concept="shutter" onclick="Lab4.setLab4Concept('shutter')">3. 卷帘 100Hz 频闪条带</button>
+          <button type="button" class="concept-pill" data-concept="dcg" onclick="Lab4.setLab4Concept('dcg')">4. DCG / LOFIC 宽动态</button>
+        </div>
+        <div class="concept-note" id="l4ConceptNote"></div>
+        <div class="ctrl-grid">
+          <div class="ctrl"><label>真实增益 K <span id="l4KVal">0.32 DN/e⁻</span></label><input id="l4K" type="range" min="0.10" max="0.60" step="0.02" value="0.32" oninput="Lab4.runLab4()"></div>
+          <div class="ctrl"><label>读出噪声 σ_r <span id="l4RnVal">2.5 e⁻</span></label><input id="l4Rn" type="range" min="0.8" max="8.0" step="0.2" value="2.5" oninput="Lab4.runLab4()"></div>
+          <div class="ctrl"><label>满阱 FWC <span id="l4FwcVal">10000 e⁻</span></label><input id="l4Fwc" type="range" min="4000" max="15000" step="500" value="10000" oninput="Lab4.runLab4()"></div>
+          <div class="ctrl"><label>PRNU 不均匀性 <span id="l4PrnuVal">1.5%</span></label><input id="l4Prnu" type="range" min="0" max="3.0" step="0.1" value="1.5" oninput="Lab4.runLab4()"></div>
+          <div class="ctrl"><label>芯片结温 T (Arrhenius) <span id="l4TempCVal">25 °C</span></label><input id="l4TempC" type="range" min="20" max="75" step="5" value="25" oninput="Lab4.runLab4()"></div>
+          <div class="ctrl"><label>Rolling 曝光 (100Hz 灯) <span id="l4FlkExpVal">3.0 ms</span></label><input id="l4FlkExp" type="range" min="1" max="20" step="0.5" value="3.0" oninput="Lab4.runLab4()"></div>
+          <div class="ctrl"><label>转换增益架构</label><select id="l4Dcg" onchange="Lab4.runLab4()"><option value="std">标准单增益 4T</option><option value="idcg" selected>DCG 双转换增益 + LOFIC</option></select></div>
+        </div>
+        <div class="kpi-row" id="l4Kpi"></div>
+        <div class="grid-2">
+          <div class="viz-box">
+            <h4>4T PPD True CDS 四步消除 kTC 噪声</h4>
+            <svg id="l4CdsSvg" class="plot" viewBox="0 0 404 188"></svg>
+            <div style="margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
+              <button type="button" class="btn" onclick="Lab4.setCdsStep(1)">① 积分</button>
+              <button type="button" class="btn" onclick="Lab4.setCdsStep(2)">② RST采样</button>
+              <button type="button" class="btn" onclick="Lab4.setCdsStep(3)">③ TG倒水</button>
+              <button type="button" class="btn" onclick="Lab4.setCdsStep(4)">④ CDS差分!</button>
+            </div>
+          </div>
+          <div class="viz-box">
+            <h4>Rolling Shutter 100 Hz PWM 闪烁（调到 10ms / 20ms 看消条带！）</h4>
+            <canvas id="l4FlickerCanvas" width="200" height="140"></canvas>
+          </div>
+        </div>
+        <div class="viz-box" style="margin-top:14px;"><h4>EMVA 1288 双对数 PTC（青=双帧差分 ｜ 红虚=单帧被 PRNU 污染）</h4><svg id="l4PtcSvg" class="plot" viewBox="0 0 760 270"></svg></div>
+      </div>
+    </section>
+
+    <!-- ==================== LAB 5 ==================== -->
+    <section class="lab-panel" id="lab5">
+      <div class="card">
+        <h2>Lab 05 · 噪声分解、曝光 vs 增益与有效分辨率（Nyquist 混叠 / OLPF）</h2>
+        <p class="lead">对应 <b>附文 A10–A13</b>：对比“短曝提增益”与“延长曝光”；推动条纹频率越过 Nyquist 观察车轮倒转混叠；验证 A12.6 弱纹理能否被可靠看见。</p>
+        <div class="concept-pills">
+          <button type="button" class="concept-pill active" data-concept="exp_gain" onclick="Lab5.setLab5Concept('exp_gain')">1. 曝光 vs 数字增益</button>
+          <button type="button" class="concept-pill" data-concept="sampling_nyq" onclick="Lab5.setLab5Concept('sampling_nyq')">2. 像元 sinc 与 Nyquist 混叠</button>
+          <button type="button" class="concept-pill" data-concept="cnr_task" onclick="Lab5.setLab5Concept('cnr_task')">3. A12.6 弱纹理 CNR 边界</button>
+        </div>
+        <div class="concept-note" id="l5ConceptNote"></div>
+        <div class="ctrl-grid">
+          <div class="ctrl"><label>基准短曝电子 μ_e <span id="l5MuVal">80 e⁻</span></label><input id="l5Mu" type="range" min="20" max="400" step="10" value="80" oninput="Lab5.runLab5()"></div>
+          <div class="ctrl"><label>增益 / 曝光倍率 <span id="l5MulVal">4.0×</span></label><input id="l5Mul" type="range" min="1" max="8" step="0.5" value="4.0" oninput="Lab5.runLab5()"></div>
+          <div class="ctrl"><label>读出噪声 σ_r <span id="l5RnVal">3.0 e⁻</span></label><input id="l5Rn" type="range" min="1" max="8" step="0.5" value="3.0" oninput="Lab5.runLab5()"></div>
+          <div class="ctrl"><label>条纹频率 / Nyquist <span id="l5FreqRatioVal">1.25× Nyq</span></label><input id="l5FreqRatio" type="range" min="0.2" max="1.8" step="0.05" value="1.25" oninput="Lab5.runLab5()"></div>
+          <div class="ctrl"><label>目标原生对比度 <span id="l5ContrastVal">20%</span></label><input id="l5Contrast" type="range" min="4" max="50" step="2" value="20" oninput="Lab5.runLab5()"></div>
+          <div class="ctrl" style="display:flex;align-items:center;"><label style="cursor:pointer;"><input id="l5Olpf" type="checkbox" onchange="Lab5.runLab5()"> 加装双折射 OLPF 抗混叠</label></div>
+        </div>
+        <div class="kpi-row" id="l5Kpi"></div>
+        <div class="grid-2">
+          <div class="viz-box"><h4>左：短曝×数字增益 ｜ 右：真实延长曝光</h4><canvas id="l5NoiseCanvas" width="220" height="150"></canvas></div>
+          <div class="viz-box"><h4>像元离散采样 vs Nyquist 折叠混叠波形</h4><svg id="l5AliasSvg" class="plot" viewBox="0 0 480 180"></svg></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LAB 6 ==================== -->
+    <section class="lab-panel" id="lab6">
+      <div class="card">
+        <h2>Lab 06 · RAW 内存解码事故、MIPI 位打包、BLC 零截断与 PWL 压扩</h2>
+        <p class="lead">对应 <b>附件 03 全篇</b>：亲手触发 MSB 错移、字节序反转与 Stride 行错裂事故；逐 bit 组装 MIPI RAW10；揭示 BLC 过早零截断堆出的零点尖峰。</p>
+        <div class="concept-pills">
+          <button type="button" class="concept-pill active" data-concept="decode_trap" onclick="Lab6.setLab6Concept('decode_trap')">1. 对齐/字节序/Stride 事故</button>
+          <button type="button" class="concept-pill" data-concept="mipi" onclick="Lab6.setLab6Concept('mipi')">2. MIPI RAW10 位打包</button>
+          <button type="button" class="concept-pill" data-concept="blc_pwl" onclick="Lab6.setLab6Concept('blc_pwl')">3. BLC 零截断 &amp; PWL</button>
+          <button type="button" class="concept-pill" data-concept="dpc" onclick="Lab6.setLab6Concept('dpc')">4. 同色 2 步长 DPC</button>
+        </div>
+        <div class="concept-note" id="l6ConceptNote"></div>
+        <div class="ctrl-grid">
+          <div class="ctrl"><label>二进制解码事故模拟</label><select id="l6Trap" onchange="Lab6.runLab6()"><option value="ok">✓ 正确对齐与 Stride</option><option value="msb_wrong">✗ LSB 错当 MSB 右移 6 位 (暗 64×)</option><option value="endian">✗ 大小端字节序颠倒 (花屏锯齿)</option><option value="stride" selected>✗ 漏跳 Stride 行尾填充 (斜向错裂!)</option></select></div>
+          <div class="ctrl"><label>暗光净信号均值 <span id="l6SigVal">0.0 e⁻</span></label><input id="l6Sig" type="range" min="0" max="10" step="0.5" value="0" oninput="Lab6.runLab6()"></div>
+          <div class="ctrl"><label>读出噪声 σ_r <span id="l6RnVal">3.0 DN</span></label><input id="l6Rn" type="range" min="1" max="8" step="0.5" value="3.0" oninput="Lab6.runLab6()"></div>
+          <div class="ctrl"><label>PWL 高光压缩比 <span id="l6PwlVal">1/32×</span></label><input id="l6Pwl" type="range" min="4" max="64" step="4" value="32" oninput="Lab6.runLab6()"></div>
+          <div class="ctrl"><label>坏点修复邻域</label><select id="l6DpcMode" onchange="Lab6.runLab6()"><option value="same" selected>✓ 同色 2 步长邻域 (保锐边)</option><option value="cross">✗ 异色 3×3 邻域 (误杀边缘)</option></select></div>
+          <div class="ctrl"><label>MIPI P0–P3 (0..1023)</label><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;"><input class="mipi-num" id="l6P0" type="number" min="0" max="1023" value="515" oninput="Lab6.runLab6()"><input class="mipi-num" id="l6P1" type="number" min="0" max="1023" value="261" oninput="Lab6.runLab6()"><input class="mipi-num" id="l6P2" type="number" min="0" max="1023" value="774" oninput="Lab6.runLab6()"><input class="mipi-num" id="l6P3" type="number" min="0" max="1023" value="1023" oninput="Lab6.runLab6()"></div></div>
+        </div>
+        <div class="kpi-row" id="l6MipiOut"></div>
+        <div class="kpi-row" id="l6Kpi"></div>
+        <div class="grid-3">
+          <div class="viz-box"><h4>RAW 二进制解码画面预览</h4><canvas id="l6DecodeCanvas" width="140" height="140"></canvas></div>
+          <div class="viz-box"><h4>BLC 有符号 vs 零截断直方图</h4><svg id="l6HistSvg" class="plot" viewBox="0 0 400 190"></svg></div>
+          <div class="viz-box"><h4>20→12 bit PWL 压扩曲线</h4><svg id="l6PwlSvg" class="plot" viewBox="0 0 400 190"></svg></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LAB 7 ==================== -->
+    <section class="lab-panel" id="lab7">
+      <div class="card">
+        <h2>Lab 07 · Bayer 相位、2D FFT 频谱混叠、Quad/RYYB 与 DoFP 偏振</h2>
+        <p class="lead">对应 <b>附件 04 全篇</b>：切换奇数裁剪看颜色崩坏；用实时 2D FFT 定位 <i>L</i> / <i>C</i><sub>1</sub> / <i>C</i><sub>2</sub> 边带；对比 RYYB 高条件数彩噪；旋转倾角验证 Brewster 角 DoFP 偏振。</p>
+        <div class="concept-pills">
+          <button type="button" class="concept-pill active" data-concept="fft_moire" onclick="Lab7.setLab7Concept('fft_moire')">1. 2D FFT 频谱与摩尔纹</button>
+          <button type="button" class="concept-pill" data-concept="cfa_phase" onclick="Lab7.setLab7Concept('cfa_phase')">2. 奇偶裁剪相位陷阱</button>
+          <button type="button" class="concept-pill" data-concept="quad_ryyb" onclick="Lab7.setLab7Concept('quad_ryyb')">3. Quad/RYYB 彩噪代价</button>
+          <button type="button" class="concept-pill" data-concept="dofp" onclick="Lab7.setLab7Concept('dofp')">4. DoFP 偏振球与 Brewster</button>
+        </div>
+        <div class="concept-note" id="l7ConceptNote"></div>
+        <div class="ctrl-grid">
+          <div class="ctrl"><label>空间采样显示模式</label><select id="l7Mode" onchange="Lab7.runLab7()"><option value="bayer_demosaic">RGGB 采样插值（暴露摩尔纹）</option><option value="olpf_bayer">加装 OLPF 后再 RGGB 插值</option><option value="gt">理想连续原图</option><option value="mosaic">原始单通道马赛克灰度</option></select></div>
+          <div class="ctrl"><label>ROI 奇偶偏移 / 相位错配</label><select id="l7CfaShift" onchange="Lab7.runLab7()"><option value="ok">✓ 偶数对齐 (RGGB)</option><option value="x1">✗ 错移 1 列 (GRBG → 全局偏色)</option><option value="y1">✗ 错移 1 行 (GBRG → 伪纹)</option><option value="xy1">✗ 斜移 (1,1) (BGGR → 红蓝互换)</option></select></div>
+          <div class="ctrl"><label>特种 CFA 暗光噪点对比</label><select id="l7CfaType" onchange="Lab7.runLab7()"><option value="rggb">标准 RGGB（低条件数 CCM）</option><option value="quad_bin">Quad Bayer 4合1 Binning（低噪）</option><option value="ryyb">RYYB（多进光但 CCM 放大暗部彩噪!）</option></select></div>
+          <div class="ctrl"><label>表面倾角 (Brewster=56.3°) <span id="l7AngVal">56°</span></label><input id="l7Ang" type="range" min="0" max="85" step="1" value="56" oninput="Lab7.runLab7()"></div>
+          <div class="ctrl"><label>表面方位角 AoP <span id="l7AopVal">35°</span></label><input id="l7Aop" type="range" min="-90" max="90" step="5" value="35" oninput="Lab7.runLab7()"></div>
+        </div>
+        <div class="kpi-row" id="l7Kpi"></div>
+        <div class="grid-3">
+          <div class="viz-box"><h4>192×192 辐射靶采样重建对比</h4><canvas id="l7ZoneCanvas" width="192" height="192"></canvas></div>
+          <div class="viz-box"><h4>64×64 RGGB 实时 2D FFT 频谱</h4><canvas id="l7FftCanvas" width="192" height="192"></canvas></div>
+          <div class="viz-box"><h4>DoFP 偏振球 / RYYB 彩噪对比</h4><canvas id="l7PolCanvas" width="192" height="192"></canvas></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./js/stage1_sim_core.js"></script>
+  <script src="./js/labs_part1.js"></script>
+  <script src="./js/labs_part2.js"></script>
+  <script>
+    const LAB_DOCS = {
+      lab0: "/2026/12/12/ISP-01-一个光子的旅行-附文/#models",
+      lab1: "/2026/12/12/ISP-01-一个光子的旅行-附文/#sources",
+      lab2: "/2026/12/12/ISP-01-一个光子的旅行-附文/#radiometry",
+      lab3: "/2026/12/12/ISP-01-一个光子的旅行-附文/#filters",
+      lab4: "/2026/12/12/ISP-01-附件02-CMOS图像传感器/#emva1288-ptc",
+      lab5: "/2026/12/12/ISP-01-一个光子的旅行-附文/#resolution",
+      lab6: "/2026/12/12/ISP-01-附件03-RAW图像格式与校准/#blc-ob",
+      lab7: "/2026/12/12/ISP-01-附件04-Bayer-CFA与偏振阵列/#bayer-modulation"
+    };
+
+    function initTheme() {
+      const saved = localStorage.getItem("p2p_theme") || "light";
+      document.documentElement.setAttribute("data-theme", saved);
+      document.getElementById("themeBtn").textContent = saved === "dark" ? "☀️ 浅色" : "🌙 深色";
+    }
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", cur);
+      localStorage.setItem("p2p_theme", cur);
+      document.getElementById("themeBtn").textContent = cur === "dark" ? "☀️ 浅色" : "🌙 深色";
+    }
+
+    function selectLab(id, concept) {
+      if (!LAB_DOCS[id]) id = "lab0";
+      document.querySelectorAll(".lab-tabs .lab-tab").forEach((b) => b.classList.toggle("active", b.dataset.lab === id));
+      document.querySelectorAll(".lab-panel").forEach((p) => p.classList.toggle("active", p.id === id));
+      document.getElementById("docJumpBtn").href = LAB_DOCS[id];
+      history.replaceState(null, "", "#" + id + (concept ? ":" + concept : ""));
+      if (id === "lab0") {
+        if (concept && ["wave_int", "pol", "quantum", "semi", "geo"].includes(concept)) Lab0.selectModelTab(concept);
+        else { Lab0.selectModelTab("geo"); if (concept) Lab0.setOpticsConcept(concept); else Lab0.runLab0Optics(); }
+      }
+      if (id === "lab1") concept ? Lab1.setLab1Concept(concept) : Lab1.runLab1();
+      if (id === "lab2") concept ? Lab2.setLab2Concept(concept) : Lab2.runLab2();
+      if (id === "lab3") concept ? Lab3.setLab3Concept(concept) : Lab3.runLab3();
+      if (id === "lab4") concept ? Lab4.setLab4Concept(concept) : Lab4.runLab4();
+      if (id === "lab5") concept ? Lab5.setLab5Concept(concept) : Lab5.runLab5();
+      if (id === "lab6") concept ? Lab6.setLab6Concept(concept) : Lab6.runLab6();
+      if (id === "lab7") concept ? Lab7.setLab7Concept(concept) : Lab7.runLab7();
+    }
+
+    (function bootstrap() {
+      initTheme();
+      const rawHash = (location.hash || "").replace(/^#/, "");
+      const [idPart, conceptPart] = rawHash.split(":");
+      const params = new URLSearchParams(location.search);
+      const concept = conceptPart || params.get("concept") || "";
+      selectLab(LAB_DOCS[idPart] ? idPart : "lab0", concept);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,432 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"><title>ISP 01 附件02 · CMOS 图像传感器微架构、快门时序与 EMVA 1288 标定 | NoahCV</title><meta name="author" content="John noah,2388279311@qq.com"><meta name="copyright" content="John noah"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="剖析 3T&#x2F;4T PPD&#x2F;全局快门像素、FSI&#x2F;BSI&#x2F;DTI 隔离、Rolling&#x2F;Global&#x2F;TDI 时序、DCG&#x2F;LOFIC&#x2F;PDAF 与基于双帧差分的 EMVA 1288 PTC 光子转移曲线标定。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="ISP 01 附件02 · CMOS 图像传感器微架构、快门时序与 EMVA 1288 标定">
+<meta property="og:url" content="https://noahcv.top/2026/12/12/ISP-01-%E9%99%84%E4%BB%B602-CMOS%E5%9B%BE%E5%83%8F%E4%BC%A0%E6%84%9F%E5%99%A8/index.html">
+<meta property="og:site_name" content="NoahCV">
+<meta property="og:description" content="剖析 3T&#x2F;4T PPD&#x2F;全局快门像素、FSI&#x2F;BSI&#x2F;DTI 隔离、Rolling&#x2F;Global&#x2F;TDI 时序、DCG&#x2F;LOFIC&#x2F;PDAF 与基于双帧差分的 EMVA 1288 PTC 光子转移曲线标定。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://noahcv.top/images/isp/stage1/02_pixel_4t_ppd_cds_well.svg">
+<meta property="article:published_time" content="2026-12-12T10:20:00.000Z">
+<meta property="article:modified_time" content="2026-12-12T11:34:42.806Z">
+<meta property="article:author" content="John noah">
+<meta property="article:tag" content="ISP">
+<meta property="article:tag" content="CMOS传感器">
+<meta property="article:tag" content="4T PPD">
+<meta property="article:tag" content="EMVA 1288">
+<meta property="article:tag" content="DCG">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://noahcv.top/images/isp/stage1/02_pixel_4t_ppd_cds_well.svg"><link rel="shortcut icon" href="/img/noahcv.png"><link rel="canonical" href="https://noahcv.top/2026/12/12/ISP-01-%E9%99%84%E4%BB%B602-CMOS%E5%9B%BE%E5%83%8F%E4%BC%A0%E6%84%9F%E5%99%A8/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui/dist/fancybox.min.css" media="print" onload="this.media='all'"><script>const GLOBAL_CONFIG = { 
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  noticeOutdate: undefined,
+  highlight: {"plugin":"highlighjs","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  date_suffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  source: {
+    justifiedGallery: {
+      js: 'https://cdn.jsdelivr.net/npm/flickr-justified-gallery/dist/fjGallery.min.js',
+      css: 'https://cdn.jsdelivr.net/npm/flickr-justified-gallery/dist/fjGallery.min.css'
+    }
+  },
+  isPhotoFigcaption: false,
+  islazyload: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  }
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'ISP 01 附件02 · CMOS 图像传感器微架构、快门时序与 EMVA 1288 标定',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: true,
+  postUpdate: '2026-12-12 19:34:42'
+}</script><noscript><style type="text/css">
+  #nav {
+    opacity: 1
+  }
+  .justified-gallery img {
+    opacity: 1
+  }
+
+  #recent-posts time,
+  #post-meta time {
+    display: inline !important
+  }
+</style></noscript><script>(win=>{
+    win.saveToLocal = {
+      set: function setWithExpiry(key, value, ttl) {
+        if (ttl === 0) return
+        const now = new Date()
+        const expiryDay = ttl * 86400000
+        const item = {
+          value: value,
+          expiry: now.getTime() + expiryDay,
+        }
+        localStorage.setItem(key, JSON.stringify(item))
+      },
+
+      get: function getWithExpiry(key) {
+        const itemStr = localStorage.getItem(key)
+
+        if (!itemStr) {
+          return undefined
+        }
+        const item = JSON.parse(itemStr)
+        const now = new Date()
+
+        if (now.getTime() > item.expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return item.value
+      }
+    }
+  
+    win.getScript = url => new Promise((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src = url
+      script.async = true
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function() {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    })
+  
+    win.getCSS = (url,id = false) => new Promise((resolve, reject) => {
+      const link = document.createElement('link')
+      link.rel = 'stylesheet'
+      link.href = url
+      if (id) link.id = id
+      link.onerror = reject
+      link.onload = link.onreadystatechange = function() {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        link.onload = link.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(link)
+    })
+  
+      win.activateDarkMode = function () {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      win.activateLightMode = function () {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+      const t = saveToLocal.get('theme')
+    
+          if (t === 'dark') activateDarkMode()
+          else if (t === 'light') activateLightMode()
+        
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+    const detectApple = () => {
+      if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+    })(window)</script><!-- hexo injector head_end start --><link rel="stylesheet" href="/css/isp-blog.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" id="ispKatexCss"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 6.3.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img is-center"><img src="/img/noahcvavatar.png" onerror="onerror=null;src='/img/friend_404.gif'" alt="avatar"/></div><div class="sidebar-site-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">22</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">36</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">8</div></a></div><hr/><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/categories/ISP/"><i class="fa-fw fas fa-camera-retro"></i><span> ISP归档</span></a></div><div class="menus_item"><a class="site-page" href="/isp-labs/"><i class="fa-fw fas fa-flask"></i><span> ISP实验室</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a href="/" title="NoahCV"><img class="site-icon" src="/img/noahcvnav.png"/></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/categories/ISP/"><i class="fa-fw fas fa-camera-retro"></i><span> ISP归档</span></a></div><div class="menus_item"><a class="site-page" href="/isp-labs/"><i class="fa-fw fas fa-flask"></i><span> ISP实验室</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><a class="site-page" href="javascript:void(0);"><i class="fas fa-bars fa-fw"></i></a></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">ISP 01 附件02 · CMOS 图像传感器微架构、快门时序与 EMVA 1288 标定</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-12T10:20:00.000Z" title="发表于 2026-12-12 18:20:00">2026-12-12</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-12T11:34:42.806Z" title="更新于 2026-12-12 19:34:42">2026-12-12</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/ISP/">ISP</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">字数总计:</span><span class="word-count">7.8k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>26分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title="ISP 01 附件02 · CMOS 图像传感器微架构、快门时序与 EMVA 1288 标定"><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">阅读量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="post-content" id="article-container"><span id="isp-article-marker" data-isp="1" hidden></span>
+<blockquote>
+<p>本篇对应项目路线图中的 <strong>02 CMOS Image Sensor</strong>，承接<a href="/2026/12/12/ISP-01-%E4%B8%80%E4%B8%AA%E5%85%89%E5%AD%90%E7%9A%84%E6%97%85%E8%A1%8C/">主文第七站</a>与<a href="/2026/12/12/ISP-01-%E4%B8%80%E4%B8%AA%E5%85%89%E5%AD%90%E7%9A%84%E6%97%85%E8%A1%8C-%E9%99%84%E6%96%87/#silicon">附文 A8–A10</a>。光子在硅晶格中耗尽自己、把信息交棒给电子之后，这一大群光生电子究竟如何在微米见方的硅片大楼里避开噪点陷阱、排着队变成精准的数字值？</p>
+</blockquote>
+<h2 id="阅读层次与索引"><a href="#阅读层次与索引" class="headerlink" title="阅读层次与索引"></a>阅读层次与索引</h2><table>
+<thead>
+<tr>
+<th align="left">层次</th>
+<th align="left">内容与入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>物理前置</strong></td>
+<td align="left"><a href="/2026/12/12/ISP-01-%E4%B8%80%E4%B8%AA%E5%85%89%E5%AD%90%E7%9A%84%E6%97%85%E8%A1%8C-%E9%99%84%E6%96%87/#silicon">A8 硅吸收与 QE</a>、<a href="/2026/12/12/ISP-01-%E4%B8%80%E4%B8%AA%E5%85%89%E5%AD%90%E7%9A%84%E6%97%85%E8%A1%8C-%E9%99%84%E6%96%87/#readout">A9 电荷读出概念</a>、<a href="/2026/12/12/ISP-01-%E4%B8%80%E4%B8%AA%E5%85%89%E5%AD%90%E7%9A%84%E6%97%85%E8%A1%8C-%E9%99%84%E6%96%87/#noise">A10 噪声与 SNR</a></td>
+</tr>
+<tr>
+<td align="left"><strong>1. 像素微架构与串扰抑制</strong></td>
+<td align="left"><a href="#pixel-arch">3T&#x2F;4T&#x2F;GS 像素演进</a>、<a href="#stack-dti">FSI&#x2F;BSI&#x2F;Stacked 与 DTI</a>、<a href="#nonideal">Blooming 与 PLS 非理想效应</a></td>
+</tr>
+<tr>
+<td align="left"><strong>2. 快门机理、时序与同步</strong></td>
+<td align="left"><a href="#rolling-shutter">Rolling Shutter 与频闪条带</a>、<a href="#global-shutter">Global Shutter 与硬件触发同步</a>、<a href="#linescan-tdi">线阵与 TDI</a></td>
+</tr>
+<tr>
+<td align="left"><strong>3. 片上现代特征（软硬解耦）</strong></td>
+<td align="left"><a href="#dcg-lofic">DCG 与 LOFIC 电荷扩展</a>、<a href="#sensor-hdr">DOL &#x2F; Staggered HDR 时序</a>、<a href="#pdaf-pixel">片上 PDAF 像素光路</a></td>
+</tr>
+<tr>
+<td align="left"><strong>4. 读出链路与精细噪声分解</strong></td>
+<td align="left"><a href="#readout-adc">列并行 ADC 与 CDS&#x2F;DDS</a>、<a href="#noise-breakdown">暗电流温度特性、RTS 与 Row&#x2F;Col FPN</a></td>
+</tr>
+<tr>
+<td align="left"><strong>5. 定量标定与工程验证</strong></td>
+<td align="left"><a href="#emva1288-ptc">EMVA 1288 光子转移曲线（PTC）完整推导与反演</a></td>
+</tr>
+<tr>
+<td align="left"><strong>下游衔接</strong></td>
+<td align="left"><a href="/2026/12/12/ISP-01-%E9%99%84%E4%BB%B603-RAW%E5%9B%BE%E5%83%8F%E6%A0%BC%E5%BC%8F%E4%B8%8E%E6%A0%A1%E5%87%86/">附件 03：RAW Image 格式与校准</a>、<a target="_blank" rel="noopener" href="https://github.com/lionelnoah/Photon2Pixel-ISP#readme">08 Auto Focus &#x2F; 09 HDR（后续阶段）</a></td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="故事引子：接棒电子的芯片大冒险"><a href="#故事引子：接棒电子的芯片大冒险" class="headerlink" title="故事引子：接棒电子的芯片大冒险"></a>故事引子：接棒电子的芯片大冒险</h2><p>光子在硅里化为一对电子–空穴后，真正的微观“接力工程战”才刚刚打响：</p>
+<ol>
+<li>这些刚诞生的光生电子必须老老实实待在自己所属像素的“水库”（光电二极管）里，既不能溢流漫进邻居家（Blooming），也不能在穿行时顺道爬墙串门（电学串扰）；</li>
+<li>读出那一刻，开关断开的瞬间热力学就会像狂风一样刮起一片随机水波（kTC 复位噪声），比暗光下几个光生电子还要猛烈十几倍——芯片设计师发明了精妙绝伦的 <strong>4T PPD + True CDS</strong> 魔术，在几微秒内把这股噪波凭空抹除；</li>
+<li>如果想一边看清阴影里的车牌、一边不让太阳灯死白（HDR），或是抓拍高速飞驰的锂电池极片不变形（Global Shutter &#x2F; TDI），又甚至不用拆开芯片就能算出单颗电子值多少 DN……每一项都要靠像素结构与读出时序精确拿捏。</li>
+</ol>
+<p><a id="pixel-arch"></a></p>
+<h2 id="1-像素微架构、工艺堆叠与非理想边界"><a href="#1-像素微架构、工艺堆叠与非理想边界" class="headerlink" title="1. 像素微架构、工艺堆叠与非理想边界"></a>1. 像素微架构、工艺堆叠与非理想边界</h2><h3 id="1-1-3T-APS-→-4T-PPD-→-全局快门像素（5T-x2F-8T）"><a href="#1-1-3T-APS-→-4T-PPD-→-全局快门像素（5T-x2F-8T）" class="headerlink" title="1.1 3T APS → 4T PPD → 全局快门像素（5T&#x2F;8T）"></a>1.1 3T APS → 4T PPD → 全局快门像素（5T&#x2F;8T）</h3><p><strong>直觉类比（水坝与两次量水位）</strong>：早期 <strong>3T APS</strong> 就像把水库直接连通下游量水杯：每次先清空量杯准备装下帧雨水时，开关断开那一抖总会溅出随机底水（<strong>kTC 复位噪声</strong>）。更麻烦的是，等整整一帧雨下完你再去量杯里读总水量时，距离上次清空开关断开已经过了几十分之一秒，两次采样隔太久，你根本记不住刚才那笔随机底水到底溅出了多少！</p>
+<p>而现代 <strong>4T PPD（Pinned Photodiode，钳位光电二极管）</strong>巧妙地加了一道电动水闸——<strong>TG（Transfer Gate，转移栅）</strong>！曝光雨滴先老老实实攒在深水库 PPD 里，和量水杯 FD（浮置扩散节点）彻底隔离。读出时先把空量杯 FD 复位并<strong>立刻量出此次随机残留的基准底水 <span class="isp-math-inline">$V_{\mathrm{rst}}$</span></strong>；几微秒后拉开 TG 水闸把水库里的电子全倒进量杯，立刻再量总水位 <span class="isp-math-inline">$V_{\mathrm{sig}}$</span>。两数一减，刚才那笔讨厌的随机 kTC 底水被完美减零！</p>
+<p><img src="/images/isp/stage1/02_pixel_4t_ppd_cds_well.svg" alt="第七站微观奇迹：4T PPD 势阱电荷转移与 True CDS（真相关双采样）消 kTC 噪声"></p>
+<div class="inline-lab-anchor" data-widget="att02-4t-cds"></div>
+<blockquote>
+<p>🧪 <strong>交互实验 · 4T PPD 势阱四步步进器</strong>：依次点击步骤 ①→②→③→④，亲眼看 26 e⁻ 的随机 kTC 复位底数如何在几微秒后的差分环节彻底消亡。<a href="/isp-labs/index.html#lab4:ppd_cds">打开 Lab 04 完整 CMOS 实验室 →</a></p>
+</blockquote>
+<p><strong>严谨原理与定量对照</strong>：<br>在早期 <strong>3T APS</strong>（复位管 RST、源随器 SF、行选管 SEL）中，光敏区直接连接读出节点（FD）。每次复位开关断开时，电容热力学起伏留在 FD 上的 <strong>kTC 复位噪声</strong> 标准差为：</p>
+<div class="isp-math-block">$$
+\sigma_{\mathrm{kTC}, e^-} = \frac{\sqrt{k_B T C_{\mathrm{FD}}}}{q}.
+$$</div>
+<p>室温（<span class="isp-math-inline">$T = 300\,\mathrm{K}$</span>）下，即便极小的 <span class="isp-math-inline">$C_{\mathrm{FD}} = 5\,\mathrm{fF}$</span>，<span class="isp-math-inline">$\sigma_{\mathrm{kTC}}$</span> 也高达约 <span class="isp-math-inline">$28\,e^-$</span> RMS。由于 3T 复位必须在上一帧读出后、下一帧积分前完成，采样时刻相隔整个曝光期，常规相关双采样无法消除这种同帧随机复位噪声。</p>
+<p>现代主流消费与工业 CMOS 普遍采用 <strong>4T PPD</strong>，带来两项决定性优势：</p>
+<ol>
+<li><strong>真相关双采样（True CDS）消除 kTC 噪声</strong>：先闭合 RST 复位 FD 并采样基准复位电平 <span class="isp-math-inline">$V_{\mathrm{rst}}$</span>（包含本次随机 kTC 偏置），紧接着打开 Transfer Gate（TG）将 PPD 中积累的电荷完全转移（Complete Charge Transfer）到同一 FD 上，立即采样信号电平 <span class="isp-math-inline">$V_{\mathrm{sig}}$</span>。列电路执行模拟差分 <span class="isp-math-inline">$V_{\mathrm{sig}} - V_{\mathrm{rst}}$</span>，时间间隔仅微秒级，几乎完全抵消 kTC 噪声与 SF 阈值漂移，使现代传感器读出噪声降至 <span class="isp-math-inline">$1\sim 3\,e^-$</span> 甚至亚电子量级。</li>
+<li><strong>表面钉扎抑制界面暗电流</strong>：PPD 表面覆盖一层重掺杂 <span class="isp-math-inline">$p^+$</span> 钉扎层，把光生电子收拢在远离 <span class="isp-math-inline">$\mathrm{Si\text{-}SiO_2}$</span> 表面缺陷态的埋沟耗尽区内，大幅压低表面态暗电流（Dark Current）。</li>
+</ol>
+<p><strong>全局快门像素（5T &#x2F; 6T &#x2F; 8T）</strong>：为了让全阵列几百万颗像素在完全同一微秒起止曝光，像素内部必须在 PPD 与 FD 之间额外引入全局复位栅与<strong>电荷域或电压域模拟存储节点（Storage Diode &#x2F; Memory Node, SD）</strong>。曝光结束瞬间，全阵列像素同时把电荷转移到各自遮光存储区等待逐行慢慢读出（Charge-Domain GS），或者把电压锁存在像素内采样电容上（Voltage-Domain GS）。</p>
+<table>
+<thead>
+<tr>
+<th align="left">像素架构</th>
+<th align="left">核心晶体管&#x2F;节点</th>
+<th align="left">真实 CDS 能力</th>
+<th align="left">快门模式</th>
+<th align="left">典型应用与局限</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>3T APS</strong></td>
+<td align="left">RST + SF + SEL</td>
+<td align="left">仅能做 DDS（不消 kTC）</td>
+<td align="left">Rolling</td>
+<td align="left">复位噪声高（<span class="isp-math-inline">$20\sim 50\,e^-$</span>），现仅见于少数特殊非可见光阵列</td>
+</tr>
+<tr>
+<td align="left"><strong>4T PPD</strong></td>
+<td align="left">PPD + TG + RST + SF + SEL</td>
+<td align="left">支持（读出噪声 <span class="isp-math-inline">$1\sim 3\,e^-$</span>）</td>
+<td align="left">Rolling</td>
+<td align="left">手机、消费相机、常规工业面阵绝对主流；共享 FD 时可演进为 1.75T&#x2F;2.5T</td>
+</tr>
+<tr>
+<td align="left"><strong>5T &#x2F; 8T GS</strong></td>
+<td align="left">增设全局复位与遮光存储节点 SD</td>
+<td align="left">视架构（电荷域常配多管真 CDS）</td>
+<td align="left">Global</td>
+<td align="left">工业高速抓拍、机器视觉同步、AR&#x2F;VR 追踪；受制于存储体积与 PLS 串扰</td>
+</tr>
+</tbody></table>
+<p><a id="stack-dti"></a></p>
+<h3 id="1-2-FSI、BSI、3D-Stacked-与-DTI-深槽隔离"><a href="#1-2-FSI、BSI、3D-Stacked-与-DTI-深槽隔离" class="headerlink" title="1.2 FSI、BSI、3D Stacked 与 DTI 深槽隔离"></a>1.2 FSI、BSI、3D Stacked 与 DTI 深槽隔离</h3><p><strong>直觉类比（搬开头顶的钢梁，再筑起全反射围墙）</strong>：早期像素就像把光电二极管埋在几层高架桥（金属布线层）下面——太阳斜着照过来（大 CRA 边缘光线）全被桥墩金属线挡死反弹了（<strong>FSI 前照式</strong>）；后来工程师干脆把整块晶圆翻了个面、从背面磨薄，让光线直接照进毫无遮挡的硅背（<strong>BSI 背照式</strong>）。但问题又来了：红光和近红外穿透深，容易在硅水池里斜着溜进隔壁家！于是大家干脆在每个像素边框深挖“隔音防串水沟槽”并填上低折射率绝缘体（<strong>DTI</strong>），利用全反射把光子和电子死死锁在自家院子里；最后再把底层密密麻麻的逻辑 ADC 与缓存芯片直接用 Cu-Cu 混合键合“叠罗汉”焊到像素层屁股后面（<strong>3D Stacked 堆叠式</strong>）。</p>
+<p><img src="/images/isp/stage1/02_fsi_bsi_stacked_dti.svg" alt="芯片工艺演进：FSI 前照式 → BSI 背照式 → 3D 堆叠 + DTI 深槽隔离防串扰"></p>
+<p><strong>严谨工艺特性对照</strong>：</p>
+<ul>
+<li><strong>FSI（Front-Side Illumination）</strong>：光线必须穿过数微米厚的透明介质与金属布线井筒才能到达硅。边缘大 CRA 入射光极易被金属线遮挡反射，导致严重暗角与串扰。</li>
+<li><strong>BSI（Back-Side Illumination）</strong>：将晶圆背面研磨减薄至数微米，让光直接从无金属遮挡的背面进入光电二极管，显著改善大 CRA 灵敏度与蓝&#x2F;绿光 QE；但长波红光与近红外（吸收深度深，见 <a href="/2026/12/12/ISP-01-%E4%B8%80%E4%B8%AA%E5%85%89%E5%AD%90%E7%9A%84%E6%97%85%E8%A1%8C-%E9%99%84%E6%96%87/#silicon">附文 A8.6</a>）容易穿透后在相邻像素间发生斜射光学串扰或载流子扩散串扰。</li>
+<li><strong>DTI（Deep Trench Isolation，深槽隔离）</strong>：在像素边界刻蚀深沟槽并填充低折射率绝缘氧化物（如 <span class="isp-math-inline">$\mathrm{SiO_2}$</span>）或金属反射墙（F-DTI &#x2F; B-DTI）。低折射率界面利用全反射将斜射光子与光生电子同时“关在”本像素内部，直接抑制跨通道色串扰（Color Crosstalk），避免为弥补串扰而被迫调大 <code>CCM</code> 非对角系数放大噪声。</li>
+<li><strong>3D Stacked（堆叠式 CMOS）</strong>：像素层专门采用高光电性能工艺，底层芯片采用先进逻辑工艺承载列并行 ADC、MIPI PHY 甚至片上 DRAM（实现高速帧缓存、压低果冻倾斜或支持超慢动作高帧率）。</li>
+</ul>
+<p><a id="nonideal"></a></p>
+<h3 id="1-3-Blooming（溢光）与-PLS（寄生光灵敏度）"><a href="#1-3-Blooming（溢光）与-PLS（寄生光灵敏度）" class="headerlink" title="1.3 Blooming（溢光）与 PLS（寄生光灵敏度）"></a>1.3 Blooming（溢光）与 PLS（寄生光灵敏度）</h3><ul>
+<li><strong>Blooming（溢光 &#x2F; 拖尾）</strong>：当极强高光使单个像素收集的光电子超过 PPD 势阱最大容量（Full Well Capacity, FWC）时，多余电子若无泄放通道就会漫过势垒溢出到相邻像素，在图像上表现为强光源周围大片饱和白斑或亮条纹。现代 CMOS 通过在像素旁设置<strong>溢出泄放路径（Anti-Blooming Drain）</strong>将过剩电子安全导走，代价值是在接近满阱时可能带来轻度非线性压缩，或被巧妙改造为 LOFIC 大电容加以回收利用。</li>
+<li><strong>PLS（Parasitic Light Sensitivity，寄生光灵敏度）</strong>：全局快门像素在全阵列同时把电荷存入遮光存储节点（SD）后，往往需要数毫秒甚至十几毫秒逐行慢慢读出。在此期间如果强光依然在照射传感器，少量斜射光子或硅深层扩散载流子仍可能绕过金属遮光罩渗入 SD 节点，在读出前叠加虚假信号。工业选型中常用 <strong>Shutter Efficiency</strong> 或 <strong>PLS（如 <span class="isp-math-inline">$-80\,\mathrm{dB}$</span> 即 <span class="isp-math-inline">$1:10^4$</span> 漏光抑制）</strong> 衡量存储节点的抗漏光能力——当场景存在极亮背景、或采用超短曝光配合强持续光时，低 PLS 传感器会在全局快门画面上出现残影或整体黑电平抬升。</li>
+</ul>
+<hr>
+<p><a id="rolling-shutter"></a></p>
+<h2 id="2-快门机理、时序与工业同步"><a href="#2-快门机理、时序与工业同步" class="headerlink" title="2. 快门机理、时序与工业同步"></a>2. 快门机理、时序与工业同步</h2><h3 id="2-1-Rolling-Shutter（卷帘快门）的时序、果冻与频闪条带"><a href="#2-1-Rolling-Shutter（卷帘快门）的时序、果冻与频闪条带" class="headerlink" title="2.1 Rolling Shutter（卷帘快门）的时序、果冻与频闪条带"></a>2.1 Rolling Shutter（卷帘快门）的时序、果冻与频闪条带</h3><p><strong>故事悬念</strong>：用手机隔着车窗拍路边的电线杆，电线杆居然歪成了一条斜线；在室内日光灯下拍视频，画面上缓缓滚过一条条厚厚的暗色横条纹——这绝不是镜头歪了，而是 <strong>Rolling Shutter（卷帘快门）逐行错开时间干的好事</strong>。</p>
+<p><img src="/images/isp/stage1/02_4t_ppd_timing_and_rs_gs.svg" alt="CMOS 快门时序：卷帘快门 Rolling（逐行错拍）vs 全局快门 Global（全阵同步 + 频闪触发）"></p>
+<p>标准 4T PPD 像素因缺少全阵模拟帧存储区，只能逐行“复位开始积分 → 等待曝光时间 <span class="isp-math-inline">$t_{\mathrm{exp}}$</span> → 读出并复位”，第 <span class="isp-math-inline">$y$</span> 行与第 <span class="isp-math-inline">$0$</span> 行的曝光时刻正好错开 <span class="isp-math-inline">$y \cdot t_{\mathrm{row}}$</span>。由该时序直接衍生出三类经典物理伪影：</p>
+<ol>
+<li><strong>果冻效应 &#x2F; 斜倾畸变（Jello &#x2F; Skew）</strong>：若横向高速运动的刚体速度为像面速度 <span class="isp-math-inline">$v_{\mathrm{img}}$</span>（像素&#x2F;秒），第 <span class="isp-math-inline">$y$</span> 行相对于第 <span class="isp-math-inline">$0$</span> 行的采样时刻滞后 <span class="isp-math-inline">$y \cdot t_{\mathrm{row}}$</span>，物体在图像上产生水平位移：<br><div class="isp-math-block">$$\Delta x(y) = v_{\mathrm{img}} \cdot (y \cdot t_{\mathrm{row}}).$$</div><br>垂直直线被拉斜成倾斜线；高速振动则表现为波浪状扭曲。缩短单行读出时间 <span class="isp-math-inline">$t_{\mathrm{row}}$</span>（提高 ADC 读出速度、使用 Stacked DRAM 缓存或裁剪 ROI 减小总行数）能直接减小果冻倾角。</li>
+<li><strong>频闪与交流照明条带（Banding &#x2F; Flicker）</strong>：当 LED 使用频率为 <span class="isp-math-inline">$f_{\mathrm{PWM}}$</span> 的脉宽调制调光、或交流灯以 <span class="isp-math-inline">$2 f_{\mathrm{AC}}$</span>（国内 <span class="isp-math-inline">$50\,\mathrm{Hz}$</span> 市电对应 <span class="isp-math-inline">$100\,\mathrm{Hz}$</span> 亮度脉动）闪烁时，如果曝光时间 <span class="isp-math-inline">$t_{\mathrm{exp}}$</span> 不是光源周期 <span class="isp-math-inline">$T_{\mathrm{light}}$</span> 的整数倍，不同行积分到的光脉冲数量或相位不同，从而出现周期性水平亮暗条纹。条带在图像中的空间周期（以行数为单位）为：<br><div class="isp-math-block">$$P_{\mathrm{rows}} = \frac{1}{f_{\mathrm{light}} \cdot t_{\mathrm{row}}}.$$</div><br>例：<span class="isp-math-inline">$100\,\mathrm{Hz}$</span> 闪烁（周期 <span class="isp-math-inline">$10\,\mathrm{ms}$</span>）、行时间 <span class="isp-math-inline">$t_{\mathrm{row}} = 10\,\mu\mathrm{s}$</span> 时，每 <span class="isp-math-inline">$1000$</span> 行出现一个完整明暗周期；如果把手机快门锁定在 <span class="isp-math-inline">$1/100\,\mathrm{s}$</span> 或 <span class="isp-math-inline">$1/50\,\mathrm{s}$</span> 整数倍周期，每一行积分都完整吃满一个光照周期，条带即可在物理上大幅消除。（可在 <a href="/isp-labs/index.html#lab4:shutter">Lab 04 · 频闪实验台</a> 亲手把曝光滑到 <code>10.0 ms</code> 验证条带消失！）</li>
+<li><strong>局部闪光撕裂（Partial Flash Exposure）</strong>：极短脉宽（如几十微秒）的外部闪光灯在曝光过程中触发时，只有当刻恰好处于曝光窗口内的若干行能记录到闪光，导致画面上半截亮、下半截黑的“阴阳脸”。</li>
+</ol>
+<p><a id="global-shutter"></a></p>
+<h3 id="2-2-Global-Shutter（全局快门）与工业外触发-x2F-频闪同步"><a href="#2-2-Global-Shutter（全局快门）与工业外触发-x2F-频闪同步" class="headerlink" title="2.2 Global Shutter（全局快门）与工业外触发 &#x2F; 频闪同步"></a>2.2 Global Shutter（全局快门）与工业外触发 &#x2F; 频闪同步</h3><p>在 <strong>Global Shutter</strong> 下，全阵列所有行在同一微秒同步结束复位并开始曝光，经过完全重合的积分窗口 <span class="isp-math-inline">$t_{\mathrm{exp}}$</span> 后同步转移电荷（或锁存电压），再依次读出：</p>
+<ul>
+<li><strong>彻底消除几何倾斜与分幅条带</strong>：所有行共享同一物理时刻窗口，高速运动物体不会发生行间歪斜（但注意：<strong>如果物体在曝光时间 <span class="isp-math-inline">$t_{\mathrm{exp}}$</span> 内跑过好几个像素，单行内的运动模糊依然存在</strong>，见 <a href="/2026/12/12/ISP-01-%E4%B8%80%E4%B8%AA%E5%85%89%E5%AD%90%E7%9A%84%E6%97%85%E8%A1%8C-%E9%99%84%E6%96%87/#resolution">附文 A11.7</a>）。</li>
+<li><strong>工业硬触发与 Strobe 同步时序</strong>：产线高速飞拍（On-the-fly Inspection）常由光电传感器或编码器向相机发送硬件脉冲 <code>Trigger In</code>，相机按预设延时拉高 <code>Exposure Active</code> 并输出 <code>Strobe Out</code> 驱动频闪控制器点亮高功率窄脉冲 LED（脉宽可短至微秒级，在较宽曝光窗内用极短高能量强光“冻结”高速运动）。</li>
+</ul>
+<p>工程调试重点检查：<strong>Trigger Delay &amp; Jitter（触发延迟与抖动，微秒级）</strong>、<strong>Overlapped Exposure（上一帧尚未读完时下一帧已开始曝光，以最大化帧率）</strong>，以及防止高反光工业现场下过长读出等待期诱发的 <strong>PLS 残影</strong>。</p>
+<p><a id="linescan-tdi"></a></p>
+<h3 id="2-3-线阵传感器（Line-Scan）与-TDI（时间延迟积分）"><a href="#2-3-线阵传感器（Line-Scan）与-TDI（时间延迟积分）" class="headerlink" title="2.3 线阵传感器（Line-Scan）与 TDI（时间延迟积分）"></a>2.3 线阵传感器（Line-Scan）与 TDI（时间延迟积分）</h3><p>对于连续高速卷材（如锂电池极片、玻璃基板、印刷纸张、铁路轨检）的超高分辨率检测，面阵相机拼接困难，常采用仅含 <span class="isp-math-inline">$1$</span> 行或几行像素的<strong>线阵 CMOS（Line-Scan）</strong>：</p>
+<ul>
+<li>通过精密<strong>编码器（Encoder）</strong>输出的行同步脉冲触发每次线曝光，使行扫描率严格匹配物料传送线速度，实现沿运动方向“无限长”无畸变二维拼接；</li>
+<li>当线速度极快导致单行曝光光子严重不足时，采用 <strong>TDI（Time Delay Integration）</strong> 传感器（通常含 <span class="isp-math-inline">$8\sim 256$</span> 级线阵排列）：物体沿垂直方向经过每一级线阵时，传感器同步将上一级积累的电子包按<strong>完全匹配像面移动速度的节拍</strong>向下一级电荷转移累加（或高速数字域帧累加）。设 TDI 级数为 <span class="isp-math-inline">$M$</span>：<ul>
+<li>信号电子数提升为 <span class="isp-math-inline">$M \mu_e$</span>，光生散粒噪声为 <span class="isp-math-inline">$\sqrt{M\mu_e}$</span>；</li>
+<li>若采用<strong>电荷域无损转移累加</strong>，读出仅在最后一级发生一次，信噪比接近提升 <span class="isp-math-inline">$\sqrt{M}$</span> 倍；若为数字域多次读出再相加，则会累加 <span class="isp-math-inline">$M$</span> 次读出噪声方差（<span class="isp-math-inline">$\propto M\sigma_r^2$</span>），极弱光下收益低于电荷域 TDI。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<p><a id="dcg-lofic"></a></p>
+<h2 id="3-片上现代特征与软硬解耦边界"><a href="#3-片上现代特征与软硬解耦边界" class="headerlink" title="3. 片上现代特征与软硬解耦边界"></a>3. 片上现代特征与软硬解耦边界</h2><blockquote>
+<p>本节剖析 Sensor 端如何通过巧妙的硬件设计改写<strong>电荷容量与 RAW 输出形态</strong>；至于后续的**相位差搜索算法留给 <code>08 Auto Focus</code><strong>，</strong>多帧对齐、去鬼影与融合色调映射留给 <code>09 HDR</code>**。</p>
+</blockquote>
+<p><img src="/images/isp/stage1/02_dcg_lofic_dol_pdaf.svg" alt="现代 CMOS 三大片上硬件绝技：DCG/LOFIC 扩动态、DOL-HDR 时序与片上 PDAF 像素"></p>
+<h3 id="3-1-Dual-Conversion-Gain（DCG）与-LOFIC"><a href="#3-1-Dual-Conversion-Gain（DCG）与-LOFIC" class="headerlink" title="3.1 Dual Conversion Gain（DCG）与 LOFIC"></a>3.1 Dual Conversion Gain（DCG）与 LOFIC</h3><p><strong>直觉类比（大小两只量杯的切换艺术）</strong>：回顾 <a href="/2026/12/12/ISP-01-%E4%B8%80%E4%B8%AA%E5%85%89%E5%AD%90%E7%9A%84%E6%97%85%E8%A1%8C-%E9%99%84%E6%96%87/#readout">附文 A9.3</a>，浮置扩散节点（FD）的转换增益满足 <span class="isp-math-inline">$\mathrm{CG} = q / C_{\mathrm{FD}}$</span>。这就像用一只细高小量筒和一只矮胖大水桶量水：</p>
+<ul>
+<li><strong>小 <span class="isp-math-inline">$C_{\mathrm{FD}}$</span>（High Conversion Gain, HCG，细量筒）</strong>：每倒进 <span class="isp-math-inline">$1$</span> 颗电子水位跳得很高（产生更大电压摆幅），能轻松压倒后级列放大器与 ADC 的等效输入读出噪声（从 <span class="isp-math-inline">$3.0\,e^-$</span> 压低到 <span class="isp-math-inline">$1.1\,e^-$</span>），暗光超级纯净；缺点是一点强光就满出杯口。</li>
+<li><strong>大 <span class="isp-math-inline">$C_{\mathrm{FD}}$</span>（Low Conversion Gain, LCG，矮胖水桶）</strong>：水位爬升慢，能装下海量电子不撞 ADC 天花板，但暗光下极微弱的电压变化容易被后级电路噪声吞没。</li>
+</ul>
+<p><strong>DCG（双转换增益）像素</strong>巧妙地在 FD 旁边串联一颗受 <code>DCG</code> 开关管控制的附加电容 <span class="isp-math-inline">$C_{\mathrm{ext}}$</span>：</p>
+<ul>
+<li><strong>HCG 模式</strong>（开关断开）：仅保留小型 <span class="isp-math-inline">$C_{\mathrm{FD}}$</span>，提供最高暗光灵敏度；</li>
+<li><strong>LCG 模式</strong>（开关闭合）：并联 <span class="isp-math-inline">$C_{\mathrm{FD}} + C_{\mathrm{ext}}$</span>，大幅扩展单帧可用动态范围；</li>
+<li><strong>单帧双读取（Dual-Gain Readout &#x2F; iDCG）</strong>：在一次曝光结束读出同一包光生电荷时，先用 HCG 读一遍暗部&#x2F;中等信号，再闭合开关用 LCG 读一遍全部电荷（注意需配合不饱和溢出设计），由芯片内部或后端按增益比无缝合成 14–16 bit 线性 HDR 数据。</li>
+</ul>
+<p><strong>LOFIC（Lateral Overflow Integration Capacitor，横向溢流积分电容）</strong>：在 4T PPD 旁边直接连接一个大容量片上物理电容，专门承接单次曝光中超出光电二极管满阱 FWC 溢出的光生电子，再结合高低增益两路读出，使单帧物理动态范围可突破 <span class="isp-math-inline">$100\sim 120\,\mathrm{dB}$</span>，而且因为全部来自同一时间窗，<strong>完全没有多帧时间差带来的运动鬼影</strong>！</p>
+<p><a id="sensor-hdr"></a></p>
+<h3 id="3-2-片上多曝光-HDR（DOL-HDR-x2F-Staggered-HDR）时序边界"><a href="#3-2-片上多曝光-HDR（DOL-HDR-x2F-Staggered-HDR）时序边界" class="headerlink" title="3.2 片上多曝光 HDR（DOL-HDR &#x2F; Staggered HDR）时序边界"></a>3.2 片上多曝光 HDR（DOL-HDR &#x2F; Staggered HDR）时序边界</h3><p>在车规与手机主摄中，为在单次输出流内扩展动态范围，常采用传感器内置的长&#x2F;短（或长&#x2F;中&#x2F;短）多曝光交替输出：</p>
+<ul>
+<li><strong>DOL-HDR（Digital Overlap HDR）</strong>：第 <span class="isp-math-inline">$y$</span> 行先以长曝光 <span class="isp-math-inline">$t_L$</span> 复位、曝光并读出，紧接着相隔固定行延迟重新复位并以短曝光 <span class="isp-math-inline">$t_S$</span> 曝光读出；在传感器输出流中，长帧行与短帧行交错（Interleaved）通过 MIPI 发送。</li>
+<li><strong>Staggered HDR</strong>：利用硬件双读出通道或行缓存尽量缩短长短曝光时间间隔，压缩运动位移差。</li>
+<li><strong>与 <code>09 HDR</code> 的软硬边界</strong>：Sensor 只保证同一物理场景被以不同增益&#x2F;时间采样并打包进交错行流或双通道 RAW；由于长短曝光在时间起止点上并不重合，只要物体高速移动或遇上交流 LED 频闪，长短帧边缘必然错位产生鬼影——如何运动对齐、计算运动掩膜与无鬼影融合，属于下游 <code>09 HDR</code> 的核心算法职责。</li>
+</ul>
+<p><a id="pdaf-pixel"></a></p>
+<h3 id="3-3-片上-PDAF-像素（Shielded-x2F-2×1-OCL-x2F-Dual-PD）"><a href="#3-3-片上-PDAF-像素（Shielded-x2F-2×1-OCL-x2F-Dual-PD）" class="headerlink" title="3.3 片上 PDAF 像素（Shielded &#x2F; 2×1 OCL &#x2F; Dual-PD）"></a>3.3 片上 PDAF 像素（Shielded &#x2F; 2×1 OCL &#x2F; Dual-PD）</h3><p>自动对焦中的相位检测（Phase Detection Auto Focus）就像人眼左右两只眼睛看物体产生视差，通过比较来自镜头出瞳左右两半光线的成像位置差来直接算出该往哪个方向拧镜组、拧多少步。Sensor 硬件演化出三种精巧的微结构：</p>
+<table>
+<thead>
+<tr>
+<th align="left">PDAF 硬件形态</th>
+<th align="left">像素光学结构</th>
+<th align="left">物理特性与对 RAW 成像的副作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>Shielded PDAF（掩膜像素）</strong></td>
+<td align="left">少数离散像素用金属遮光片挡住左半或右半感光区</td>
+<td align="left">遮光导致有效灵敏度损失 <span class="isp-math-inline">$\ge 50\%$</span> 且分布稀疏；正常出图前这些像素<strong>必须被当作“准坏点”在 RAW 预处理或早期 ISP 中插值修补</strong></td>
+</tr>
+<tr>
+<td align="left"><strong>2×1 OCL（On-Chip Lens）</strong></td>
+<td align="left">相邻左右两个像素（如 2 颗 G 或 2 颗同色 Quad 子像素）合顶一颗大微透镜</td>
+<td align="left">无需金属遮挡，几乎不损进光量；若镜头光瞳偏移或边缘大 CRA，左右像素间存在固有灵敏度增益差（需出厂标定 <strong>PD Gain Map</strong>）</td>
+</tr>
+<tr>
+<td align="left"><strong>Dual-PD &#x2F; All-Pixel PDAF</strong></td>
+<td align="left"><strong>每一个像素</strong>内部用纵向隔离墙切分成 Left&#x2F;Right 两个独立光电二极管，共顶一颗微透镜</td>
+<td align="left"><span class="isp-math-inline">$100\%$</span> 像素都能参与对焦，极暗光与密集纹理下如虎添翼；出图时把 <span class="isp-math-inline">$L + R$</span> 电荷或数字相加还原正常全像素图像，无损画质，代价是片上面积与读出吞吐量翻倍</td>
+</tr>
+</tbody></table>
+<p>具体的视差相关性搜索（SAD&#x2F;NCC）、马达驱动策略与多点选区属于下游 <strong><code>08 Auto Focus</code></strong> 算法范围。</p>
+<hr>
+<p><a id="readout-adc"></a></p>
+<h2 id="4-读出链路与精细噪声分解"><a href="#4-读出链路与精细噪声分解" class="headerlink" title="4. 读出链路与精细噪声分解"></a>4. 读出链路与精细噪声分解</h2><h3 id="4-1-列并行读出架构与-ADC-权衡"><a href="#4-1-列并行读出架构与-ADC-权衡" class="headerlink" title="4.1 列并行读出架构与 ADC 权衡"></a>4.1 列并行读出架构与 ADC 权衡</h3><p>高分辨率 CMOS 通常采用<strong>列并行（Column-Parallel）模拟前端</strong>——整行成千上万个像素同时通过垂直列总线送入列底部的放大器（PGA）和并行工作的列级 ADC：</p>
+<p><img src="/images/isp/stage1/02_adc_and_noise_sources.svg" alt="列并行读出 ADC 权衡与传感器深层噪声家族解剖"></p>
+<ul>
+<li><strong>Single-Slope（单斜率斜坡比较 ADC）</strong>：全芯片共用一个高精度斜坡参考电压发生器（Ramp Generator），每列只需一个极简高速比较器 + 计数器。版图面积极小、列间结构简单一致性好，是消费级大面阵最主流方案；代价是 <span class="isp-math-inline">$b$</span> 位转换需要 <span class="isp-math-inline">$2^b$</span> 个计数时钟周期，高 bit 位深（如 14 bit 比 10 bit 翻 16 倍）会显著拖慢行时间与帧率。</li>
+<li><strong>SAR ADC（逐次逼近型） &#x2F; Cyclic ADC</strong>：每列或每组共享逐次逼近电容阵列，转换周期随位数 <span class="isp-math-inline">$b$</span> 仅呈线性增长（<span class="isp-math-inline">$O(b)$</span>），非常适合高速全局快门与工业高帧率相机，但单列版图面积更大、列间电容失配容易引入竖直列条纹（Column FPN）。</li>
+<li><strong>CDS vs DDS</strong>：完整 4T 像素采用芯片列级真实模拟 <strong>CDS（Correlated Double Sampling）</strong> 减除同一次曝光的复位电平；若某些架构无法对同帧复位采样（如 3T），只能记录另一次独立采样的偏置做 <strong>DDS（Double Data Sampling）</strong>，不能消除随机 kTC 噪声，只能消除固定静态失调（Offset FPN）。</li>
+</ul>
+<p><a id="noise-breakdown"></a></p>
+<h3 id="4-2-噪声的深度物理分解（时域随机-vs-空域固定）"><a href="#4-2-噪声的深度物理分解（时域随机-vs-空域固定）" class="headerlink" title="4.2 噪声的深度物理分解（时域随机 vs 空域固定）"></a>4.2 噪声的深度物理分解（时域随机 vs 空域固定）</h3><p>在 <a href="/2026/12/12/ISP-01-%E4%B8%80%E4%B8%AA%E5%85%89%E5%AD%90%E7%9A%84%E6%97%85%E8%A1%8C-%E9%99%84%E6%96%87/#noise">附文 A10.3</a> 简化总噪声公式的基础上，真实工程排查还必须识别以下五大器件级深层噪声：</p>
+<ol>
+<li><strong>暗电流与温度的 Arrhenius 指数关系</strong>：<br>即便完全盖上镜头盖，硅晶格热激发以及 <span class="isp-math-inline">$\mathrm{Si\text{-}SiO_2}$</span> 界面态&#x2F;体缺陷也会源源不断冒出热电子，平均暗信号随曝光时间 <span class="isp-math-inline">$t_{\mathrm{exp}}$</span> 线性增长（<span class="isp-math-inline">$I_{\mathrm{dark}}\cdot t_{\mathrm{exp}}$</span>），并随传感器温度 <span class="isp-math-inline">$T$</span> 呈指数攀升：<br><div class="isp-math-block">$$I_{\mathrm{dark}}(T) \propto T^m \exp\!\left(-\frac{E_a}{k_B T}\right).$$</div><br>在常规常温区间，CMOS 暗电流大约<strong>每升高 <span class="isp-math-inline">$6^\circ\mathrm{C}\sim 8^\circ\mathrm{C}$</span> 翻倍</strong>（耗尽区产生电流激活能接近 <span class="isp-math-inline">$E_g/2 \approx 0.56\,\mathrm{eV}$</span>，扩散暗电流接近 <span class="isp-math-inline">$E_g \approx 1.12\,\mathrm{eV}$</span>）。这意味着常温下微不足道的暗电流，在长时间散热不良（结温达 <span class="isp-math-inline">$60^\circ\mathrm{C}\sim 70^\circ\mathrm{C}$</span>）或长曝光下会骤增 <span class="isp-math-inline">$16\sim 64$</span> 倍，不仅抬高暗电平、挤占动态范围，其伴生的 <strong>Dark Shot Noise</strong>（<span class="isp-math-inline">$\sqrt{\mu_d}$</span>）也同步水涨船高。</li>
+<li><strong>热像素（Hot Pixel）与暗电流尖峰</strong>：晶圆局部金属杂质或位错缺陷导致个别像素暗电流比均值高出 1–3 个数量级，形成暗场长曝光下刺眼的固定位置白点，需通过温度&#x2F;曝光相关标定或 <a href="/2026/12/12/ISP-01-%E9%99%84%E4%BB%B603-RAW%E5%9B%BE%E5%83%8F%E6%A0%BC%E5%BC%8F%E4%B8%8E%E6%A0%A1%E5%87%86/#dpc-norm">附件 03</a> 中的 DPC 剔除。</li>
+<li><strong>RTS（Random Telegraph Signal，随机电报噪声）</strong>：像素源随器晶体管（SF）栅氧化层附近的单颗原子级陷阱随机捕获和释放沟道载流子，导致像素输出电压在两个或几个<strong>离散台阶</strong>之间随机跳变（直方图呈双峰&#x2F;三峰而非单峰高斯），在极低照度暗场视频中表现为个别像元“忽闪忽灭”的彩色&#x2F;白色椒盐闪烁点，无法仅凭单一高斯白噪声模型刻画。</li>
+<li><strong>Row FPN 与 Column FPN（行&#x2F;列固定模式噪声）</strong>：<ul>
+<li><strong>Column FPN</strong>：因每列独立配置放大器与 ADC 比较器，各列增益&#x2F;失调微小失配在低照度高增益下表现为整幅图像上的微弱<strong>竖直细条纹</strong>；</li>
+<li><strong>Row FPN &#x2F; Row Temporal Noise</strong>：电源轨波动或行复位&#x2F;基准线瞬态干扰会导致整行像素呈现相同偏置漂移——随帧固定属于行固定模式噪声，随每帧随机上下跳动属于<strong>行时间噪声（Row Noise）</strong>。人眼对低频长条纹的敏感度远高于同方差的不相关白噪声。</li>
+</ul>
+</li>
+<li><strong>DSNU 与 PRNU 的尺度规律</strong>：<ul>
+<li><strong>DSNU（Dark Signal Non-Uniformity）</strong>：无光照下各像素暗信号空间标准差（单位 <span class="isp-math-inline">$e^-$</span> 或 DN），与增益和曝光&#x2F;温度有关，不随光照变化。</li>
+<li><strong>PRNU（Photo-Response Non-Uniformity）</strong>：受光刻面积微小误差、微透镜与滤色片厚度差异影响，每个像素的等效灵敏度存在百分比级偏差（典型约 <span class="isp-math-inline">$0.5\%\sim 2\%$</span>）。注意：在高光子数区（如 <span class="isp-math-inline">$\mu_e = 10{,}000\,e^-$</span>），<span class="isp-math-inline">$1\%$</span> PRNU 引起的空间固定标准差为 <span class="isp-math-inline">$100\,e^-$</span>，已等于散粒噪声 <span class="isp-math-inline">$\sqrt{10{,}000} = 100\,e^-$</span>；再往上增加曝光，<strong>未经平场校正（FFC）的单帧空间均匀度将被 PRNU 天花板死死锁住而不再改善</strong>。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<p><a id="emva1288-ptc"></a></p>
+<h2 id="5-EMVA-1288-定量标定与光子转移曲线（PTC）"><a href="#5-EMVA-1288-定量标定与光子转移曲线（PTC）" class="headerlink" title="5. EMVA 1288 定量标定与光子转移曲线（PTC）"></a>5. EMVA 1288 定量标定与光子转移曲线（PTC）</h2><p><strong>直觉类比（用“两人称体重相减”甩掉秤的固定偏差）</strong>：如何不撬开相机芯片外壳，只靠拍几组均匀亮度照片，就精准测出一颗电子到底值多少 DN（系统增益 <span class="isp-math-inline">$K$</span>）、芯片自己有多吵（读出噪声 <span class="isp-math-inline">$\sigma_r$</span>）、以及水桶什么时候装满（饱和容量 <span class="isp-math-inline">$N_{\mathrm{sat}}$</span>）？<strong>EMVA 1288</strong> 标准给出的神级工具就是 <strong>光子转移曲线（Photon Transfer Curve, PTC）</strong>。如果直接对一张白板照片算像素间方差，刚才说的 <span class="isp-math-inline">$1.5\%$</span> PRNU（每个像素天生胖瘦不一样）就会把真噪声掩盖掉；<strong>绝招是在一模一样的照明下连续拍两张照片 <span class="isp-math-inline">$I_A, I_B$</span> 相减！</strong> 每个像素自己的固定胖瘦偏差瞬间互相抵消，剩下的除以 <span class="isp-math-inline">$2$</span>，就是纯粹的时间随机噪声！</p>
+<h3 id="5-1-理论推导：从线性信号到均值–方差直线"><a href="#5-1-理论推导：从线性信号到均值–方差直线" class="headerlink" title="5.1 理论推导：从线性信号到均值–方差直线"></a>5.1 理论推导：从线性信号到均值–方差直线</h3><p>在固定增益、关闭所有片上&#x2F;ISP 非线性处理、扣除匹配暗场并用同条件双帧差分消除空间固定结构（PRNU&#x2F;DSNU）的前提下，考察线性区内的单个像素（或同通道 ROI）。由 <a href="/2026/12/12/ISP-01-%E4%B8%80%E4%B8%AA%E5%85%89%E5%AD%90%E7%9A%84%E6%97%85%E8%A1%8C-%E9%99%84%E6%96%87/#readout">附文 A9</a> 与 <a href="/2026/12/12/ISP-01-%E4%B8%80%E4%B8%AA%E5%85%89%E5%AD%90%E7%9A%84%E6%97%85%E8%A1%8C-%E9%99%84%E6%96%87/#noise">A10</a>，设纯时间电子数方差与数字值转换关系为（<span class="isp-math-inline">$K$</span> 单位为 <span class="isp-math-inline">$\mathrm{DN/e^-}$</span>）：</p>
+<div class="isp-math-block">$$
+\mu_{\mathrm{DN}} = \overline{\mathrm{DN}} - B = K \mu_e,
+$$</div>
+<div class="isp-math-block">$$
+\sigma_{\mathrm{DN}}^2 = K^2 \left(\sigma_{\mathrm{shot}}^2 + \sigma_r^2\right) + \sigma_{q,\mathrm{DN}}^2
+= K^2 \mu_e + K^2\sigma_r^2 + \sigma_{q,\mathrm{DN}}^2.
+$$</div>
+<p>将 <span class="isp-math-inline">$\mu_e = \mu_{\mathrm{DN}} / K$</span> 代入上式，得到以数字 DN 为坐标的经典 <strong>PTC 线性方程</strong>：</p>
+<div class="isp-math-block">$$
+\sigma_{\mathrm{DN}}^2 = \sigma_{\mathrm{dark,DN}}^2 + K \cdot \mu_{\mathrm{DN}},
+$$</div>
+<p>其中截距 <span class="isp-math-inline">$\sigma_{\mathrm{dark,DN}}^2 = K^2\sigma_r^2 + \sigma_{q,\mathrm{DN}}^2$</span>。<strong>这揭示了一个无比美妙的规律：在时间方差 <span class="isp-math-inline">$\sigma_{\mathrm{DN}}^2$</span> 对净信号均值 <span class="isp-math-inline">$\mu_{\mathrm{DN}}$</span> 的图上，直线斜率直接等于系统总增益 <span class="isp-math-inline">$K\ (\mathrm{DN/e^-})$</span>！</strong></p>
+<h3 id="5-2-标准测量与双帧差分消-FPN-步骤"><a href="#5-2-标准测量与双帧差分消-FPN-步骤" class="headerlink" title="5.2 标准测量与双帧差分消 FPN 步骤"></a>5.2 标准测量与双帧差分消 FPN 步骤</h3><ol>
+<li><strong>实验准备</strong>：采用均匀单色照明（如 525&#x2F;550 nm 积分球，或裸传感器前放置漫射均匀面光源），关闭一切自动曝光&#x2F;白平衡&#x2F;降噪&#x2F;锐化，保存未压缩线性 RAW。按固定亮度或曝光梯度递增采集，<strong>每个光阶至少采集 <span class="isp-math-inline">$2$</span> 帧完全相同条件的亮场 <span class="isp-math-inline">$I_A, I_B$</span> 与对应暗场 <span class="isp-math-inline">$D_A, D_B$</span></strong>。</li>
+<li><strong>严格剔除空间不均匀性（PRNU &#x2F; DSNU）</strong>：<br>必须利用同光阶双帧差分（按 RGGB 同一颜色平面分别统计，防止通道增益不同混淆）：<br><div class="isp-math-block">$$\mu_{\mathrm{DN}} = \frac{\overline{I_A + I_B}}{2} - \frac{\overline{D_A + D_B}}{2}, \qquad \sigma_{\mathrm{DN}}^2 = \frac{\operatorname{Var}_{\mathrm{ROI}}(I_A - I_B)}{2}.$$</div></li>
+<li><strong>对数坐标下的 PTC 三段特征与四项参数反演</strong>：<br>改用双对数坐标绘制标准差 <span class="isp-math-inline">$\sigma_{\mathrm{DN}}$</span> 对净信号 <span class="isp-math-inline">$\mu_{\mathrm{DN}}$</span>（传统 Janesick PTC 图）：<ul>
+<li><strong>极暗区（斜率 <span class="isp-math-inline">$\approx 0$</span> 水平平台）</strong>：散粒噪声远小于读出噪声，<span class="isp-math-inline">$\sigma_{\mathrm{DN}} \approx \sigma_{\mathrm{dark,DN}}$</span>；</li>
+<li><strong>散粒噪声主导线性区（标准斜率 <span class="isp-math-inline">$= 1/2$</span>）</strong>：<span class="isp-math-inline">$\sigma_{\mathrm{DN}} \approx \sqrt{K \mu_{\mathrm{DN}}}$</span>；在线性区（常取 <span class="isp-math-inline">$10\%\sim 70\%$</span> 满量程）用线性回归拟合 <span class="isp-math-inline">$\sigma_{\mathrm{DN}}^2$</span> vs <span class="isp-math-inline">$\mu_{\mathrm{DN}}$</span>，直接得出：<br><div class="isp-math-block">$$K = \text{拟合斜率}\ [\mathrm{DN/e^-}], \qquad \sigma_{r,\mathrm{total}} = \frac{\sqrt{\sigma_{\mathrm{dark,DN}}^2}}{K}\ [e^-];$$</div></li>
+<li><strong>饱和折返区（斜率急剧跌落）</strong>：当信号接近光电二极管满阱（FWC）、FD 上限或 ADC 裁剪区时，高亮端像素被物理削平，灰度波动突然收敛变小，方差曲线达峰后断崖下跌——<strong>方差达到最高点的前一个线性点对应的 <span class="isp-math-inline">$\mu_{\mathrm{DN,sat}} / K$</span> 即为该增益下的可用有效饱和容量 <span class="isp-math-inline">$N_{\mathrm{sat}}\ [e^-]$</span></strong>（低增益下接近 FWC，高模拟增益下常受限于 ADC 满量程 <span class="isp-math-inline">$\frac{2^b - 1 - B}{K}$</span>）。</li>
+</ul>
+</li>
+<li><strong>连接工业选型与消费 ISP 噪声建模（NLF）</strong>：<ul>
+<li><strong>工业选型</strong>：由此立即算出绝对灵敏度阈值（SNR&#x3D;1 所需最少光子数 <span class="isp-math-inline">$\mu_{\gamma,\min}$</span>）、动态范围 <span class="isp-math-inline">$\mathrm{DR} = 20\log_{10}(N_{\mathrm{sat}} / \sigma_{\mathrm{floor}})$</span> 与线性度误差（LE）。</li>
+<li><strong>手机&#x2F;消费级 ISP</strong>：在不同 ISO（模拟增益 <span class="isp-math-inline">$G$</span>）下各测一遍 PTC，将散粒系数 <span class="isp-math-inline">$a = K$</span> 与读出底座 <span class="isp-math-inline">$b = \sigma_{\mathrm{dark,DN}}^2$</span> 写入 DNG <code>NoiseProfile</code> 标签或 <strong>Noise Level Function（NLF：<span class="isp-math-inline">$\sigma^2(y) = a \cdot y + b$</span>）</strong>，直接驱动下游 <code>11 Denoising</code> 与 <code>AI ISP</code> 噪声合成。</li>
+</ul>
+</li>
+</ol>
+<p><img src="/images/isp/stage1/02_emva1288_ptc_curve.svg" alt="EMVA 1288 双帧差分光子转移曲线（PTC）定量反演示例"></p>
+<div class="inline-lab-anchor" data-widget="att02-ptc-mini"></div>
+<blockquote>
+<p>🧪 <strong>交互实验 · 单帧 PRNU 污染 vs 双帧差分 PTC</strong>：拖动 PRNU 百分比，开关“EMVA 双帧差分”，亲眼见证 1.5% PRNU 如何把高光段曲线硬生生拽歪成斜率 1，而双帧相减立刻将其打回准确的斜率 <span class="isp-math-inline">$1/2$</span>。<a href="/isp-labs/index.html#lab4:ptc">打开 Lab 04 完整 EMVA 1288 虚拟标定台 →</a></p>
+</blockquote>
+<hr>
+<h2 id="参考资料与返回入口"><a href="#参考资料与返回入口" class="headerlink" title="参考资料与返回入口"></a>参考资料与返回入口</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://www.emva.org/wp-content/uploads/EMVA1288Linear_4.0Release.pdf">EMVA 1288 Release 4.0 Linear</a>：机器视觉传感器与相机线性表征国际标准（PTC、SNR、DSNU&#x2F;PRNU、线性度测量规范）。</li>
+<li><a target="_blank" rel="noopener" href="https://spie.org/publications/book/725073">Janesick, J. R., <em>Photon Transfer</em> (SPIE Press)</a>：光子转移曲线（PTC）测量电子学、读出噪声与满阱的奠基专著。</li>
+<li><a target="_blank" rel="noopener" href="https://www.routledge.com/Image-Sensors-and-Signal-Processing-for-Digital-Still-Cameras/Nakamura/p/book/9780849335457">Nakamura, J. (Ed.), <em>Image Sensors and Signal Processing for Digital Still Cameras</em></a>：3T&#x2F;4T 像素、CDS、列 ADC 与 CMOS FPN 系统论述。</li>
+<li><a target="_blank" rel="noopener" href="https://ieeexplore.ieee.org/document/6783952">Fossum, E. R. &amp; Hondongwa, D. B., “A Review of the Pinned Photodiode for CCD and CMOS Image Sensors” (IEEE JEDS, 2014)</a>：PPD 电荷转移与暗电流抑制机理综述。</li>
+<li>配套代码与实验：<code>src/python/stage1_sensor/</code>、<code>experiments/02_emva1288_ptc_lab.ipynb</code>。</li>
+</ul>
+<p>返回：<a href="/2026/12/12/ISP-01-%E4%B8%80%E4%B8%AA%E5%85%89%E5%AD%90%E7%9A%84%E6%97%85%E8%A1%8C/#%E9%98%85%E8%AF%BB%E7%B4%A2%E5%BC%95">主文 · 八站故事主线</a> · <a href="/2026/12/12/ISP-01-%E4%B8%80%E4%B8%AA%E5%85%89%E5%AD%90%E7%9A%84%E6%97%85%E8%A1%8C-%E9%99%84%E6%96%87/#%E4%B8%BB%E9%A2%98%E7%B4%A2%E5%BC%95">附文主题索引</a> · <a href="/2026/12/12/ISP-01-%E4%B8%80%E4%B8%AA%E5%85%89%E5%AD%90%E7%9A%84%E6%97%85%E8%A1%8C-%E9%99%84%E6%96%87/#next">附文 A14 后续路径</a> · <a href="/2026/12/12/ISP-01-%E9%99%84%E4%BB%B603-RAW%E5%9B%BE%E5%83%8F%E6%A0%BC%E5%BC%8F%E4%B8%8E%E6%A0%A1%E5%87%86/">下一篇：附件 03 RAW Image</a>。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta">文章作者: </span><span class="post-copyright-info"><a href="https://noahcv.top">john noah</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta">文章链接: </span><span class="post-copyright-info"><a href="https://noahcv.top/2026/12/12/ISP-01-%E9%99%84%E4%BB%B602-CMOS%E5%9B%BE%E5%83%8F%E4%BC%A0%E6%84%9F%E5%99%A8/">https://noahcv.top/2026/12/12/ISP-01-%E9%99%84%E4%BB%B602-CMOS%E5%9B%BE%E5%83%8F%E4%BC%A0%E6%84%9F%E5%99%A8/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta">版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来自 <a href="https://noahcv.top" target="_blank">NoahCV</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/ISP/">ISP</a><a class="post-meta__tags" href="/tags/CMOS%E4%BC%A0%E6%84%9F%E5%99%A8/">CMOS传感器</a><a class="post-meta__tags" href="/tags/4T-PPD/">4T PPD</a><a class="post-meta__tags" href="/tags/EMVA-1288/">EMVA 1288</a><a class="post-meta__tags" href="/tags/DCG/">DCG</a></div><div class="post_share"><div class="social-share" data-image="/images/isp/stage1/02_pixel_4t_ppd_cds_well.svg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><div class="prev-post pull-left"><a href="/2026/12/12/ISP-01-%E9%99%84%E4%BB%B601-%E7%83%AD%E8%BE%90%E5%B0%84%E4%B8%8E%E8%BF%91%E7%BA%A2%E5%A4%96/" title="ISP 01 附件01 · 室温物体热辐射、红外光与近红外成像边界"><img class="cover" src="/images/isp/stage1/01_thermal_vs_nir_imaging.svg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="pagination-info"><div class="label">上一篇</div><div class="prev_info">ISP 01 附件01 · 室温物体热辐射、红外光与近红外成像边界</div></div></a></div><div class="next-post pull-right"><a href="/2026/12/12/ISP-01-%E9%99%84%E4%BB%B603-RAW%E5%9B%BE%E5%83%8F%E6%A0%BC%E5%BC%8F%E4%B8%8E%E6%A0%A1%E5%87%86/" title="ISP 01 附件03 · RAW 数据封装、MIPI 解包、黑电平与 PWL 线性化"><img class="cover" src="/images/isp/stage1/03_raw_container_stride_trap.svg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">ISP 01 附件03 · RAW 数据封装、MIPI 解包、黑电平与 PWL 线性化</div></div></a></div></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><div><a href="/2026/12/12/ISP-01-%E4%B8%80%E4%B8%AA%E5%85%89%E5%AD%90%E7%9A%84%E6%97%85%E8%A1%8C-%E9%99%84%E6%96%87/" title="ISP 01 附文 · 光物理、辐射度量、光学 MTF 与光子预算（A0–A14）"><img class="cover" src="/images/isp/stage1/01_four_light_models.svg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-12</div><div class="title">ISP 01 附文 · 光物理、辐射度量、光学 MTF 与光子预算（A0–A14）</div></div></a></div><div><a href="/2026/12/12/ISP-01-%E4%B8%80%E4%B8%AA%E5%85%89%E5%AD%90%E7%9A%84%E6%97%85%E8%A1%8C/" title="ISP 01 · 一个光子的旅行：从光源到 RAW 的全链路直觉"><img class="cover" src="/images/isp/stage1/00_photon_relay_journey_map.svg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-12</div><div class="title">ISP 01 · 一个光子的旅行：从光源到 RAW 的全链路直觉</div></div></a></div><div><a href="/2026/12/12/ISP-01-%E9%99%84%E4%BB%B601-%E7%83%AD%E8%BE%90%E5%B0%84%E4%B8%8E%E8%BF%91%E7%BA%A2%E5%A4%96/" title="ISP 01 附件01 · 室温物体热辐射、红外光与近红外成像边界"><img class="cover" src="/images/isp/stage1/01_thermal_vs_nir_imaging.svg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-12</div><div class="title">ISP 01 附件01 · 室温物体热辐射、红外光与近红外成像边界</div></div></a></div><div><a href="/2026/12/12/ISP-01-%E9%99%84%E4%BB%B603-RAW%E5%9B%BE%E5%83%8F%E6%A0%BC%E5%BC%8F%E4%B8%8E%E6%A0%A1%E5%87%86/" title="ISP 01 附件03 · RAW 数据封装、MIPI 解包、黑电平与 PWL 线性化"><img class="cover" src="/images/isp/stage1/03_raw_container_stride_trap.svg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-12</div><div class="title">ISP 01 附件03 · RAW 数据封装、MIPI 解包、黑电平与 PWL 线性化</div></div></a></div><div><a href="/2026/12/12/ISP-01-%E9%99%84%E4%BB%B604-Bayer-CFA%E4%B8%8E%E5%81%8F%E6%8C%AF%E9%98%B5%E5%88%97/" title="ISP 01 附件04 · Bayer CFA 空间采样、2D FFT 混叠与现代偏振阵列"><img class="cover" src="/images/isp/stage1/04_bayer_phases_and_crosstalk.svg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-12</div><div class="title">ISP 01 附件04 · Bayer CFA 空间采样、2D FFT 混叠与现代偏振阵列</div></div></a></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info"><div class="is-center"><div class="avatar-img"><img src="/img/noahcvavatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info__name">John noah</div><div class="author-info__description">计算机视觉</div></div><div class="card-info-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">22</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">36</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">8</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/lionelnoah"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">NoahCV博客上线了，在这里我们将分享最新、最好玩的计算机视觉技术，同时也保持对传统视觉的热爱！技术交流联系：2388273911@qq.com</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%98%85%E8%AF%BB%E5%B1%82%E6%AC%A1%E4%B8%8E%E7%B4%A2%E5%BC%95"><span class="toc-text">阅读层次与索引</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%85%E4%BA%8B%E5%BC%95%E5%AD%90%EF%BC%9A%E6%8E%A5%E6%A3%92%E7%94%B5%E5%AD%90%E7%9A%84%E8%8A%AF%E7%89%87%E5%A4%A7%E5%86%92%E9%99%A9"><span class="toc-text">故事引子：接棒电子的芯片大冒险</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%83%8F%E7%B4%A0%E5%BE%AE%E6%9E%B6%E6%9E%84%E3%80%81%E5%B7%A5%E8%89%BA%E5%A0%86%E5%8F%A0%E4%B8%8E%E9%9D%9E%E7%90%86%E6%83%B3%E8%BE%B9%E7%95%8C"><span class="toc-text">1. 像素微架构、工艺堆叠与非理想边界</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-3T-APS-%E2%86%92-4T-PPD-%E2%86%92-%E5%85%A8%E5%B1%80%E5%BF%AB%E9%97%A8%E5%83%8F%E7%B4%A0%EF%BC%885T-x2F-8T%EF%BC%89"><span class="toc-text">1.1 3T APS → 4T PPD → 全局快门像素（5T&#x2F;8T）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-FSI%E3%80%81BSI%E3%80%813D-Stacked-%E4%B8%8E-DTI-%E6%B7%B1%E6%A7%BD%E9%9A%94%E7%A6%BB"><span class="toc-text">1.2 FSI、BSI、3D Stacked 与 DTI 深槽隔离</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-Blooming%EF%BC%88%E6%BA%A2%E5%85%89%EF%BC%89%E4%B8%8E-PLS%EF%BC%88%E5%AF%84%E7%94%9F%E5%85%89%E7%81%B5%E6%95%8F%E5%BA%A6%EF%BC%89"><span class="toc-text">1.3 Blooming（溢光）与 PLS（寄生光灵敏度）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%BF%AB%E9%97%A8%E6%9C%BA%E7%90%86%E3%80%81%E6%97%B6%E5%BA%8F%E4%B8%8E%E5%B7%A5%E4%B8%9A%E5%90%8C%E6%AD%A5"><span class="toc-text">2. 快门机理、时序与工业同步</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-Rolling-Shutter%EF%BC%88%E5%8D%B7%E5%B8%98%E5%BF%AB%E9%97%A8%EF%BC%89%E7%9A%84%E6%97%B6%E5%BA%8F%E3%80%81%E6%9E%9C%E5%86%BB%E4%B8%8E%E9%A2%91%E9%97%AA%E6%9D%A1%E5%B8%A6"><span class="toc-text">2.1 Rolling Shutter（卷帘快门）的时序、果冻与频闪条带</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-Global-Shutter%EF%BC%88%E5%85%A8%E5%B1%80%E5%BF%AB%E9%97%A8%EF%BC%89%E4%B8%8E%E5%B7%A5%E4%B8%9A%E5%A4%96%E8%A7%A6%E5%8F%91-x2F-%E9%A2%91%E9%97%AA%E5%90%8C%E6%AD%A5"><span class="toc-text">2.2 Global Shutter（全局快门）与工业外触发 &#x2F; 频闪同步</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-3-%E7%BA%BF%E9%98%B5%E4%BC%A0%E6%84%9F%E5%99%A8%EF%BC%88Line-Scan%EF%BC%89%E4%B8%8E-TDI%EF%BC%88%E6%97%B6%E9%97%B4%E5%BB%B6%E8%BF%9F%E7%A7%AF%E5%88%86%EF%BC%89"><span class="toc-text">2.3 线阵传感器（Line-Scan）与 TDI（时间延迟积分）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E7%89%87%E4%B8%8A%E7%8E%B0%E4%BB%A3%E7%89%B9%E5%BE%81%E4%B8%8E%E8%BD%AF%E7%A1%AC%E8%A7%A3%E8%80%A6%E8%BE%B9%E7%95%8C"><span class="toc-text">3. 片上现代特征与软硬解耦边界</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-Dual-Conversion-Gain%EF%BC%88DCG%EF%BC%89%E4%B8%8E-LOFIC"><span class="toc-text">3.1 Dual Conversion Gain（DCG）与 LOFIC</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E7%89%87%E4%B8%8A%E5%A4%9A%E6%9B%9D%E5%85%89-HDR%EF%BC%88DOL-HDR-x2F-Staggered-HDR%EF%BC%89%E6%97%B6%E5%BA%8F%E8%BE%B9%E7%95%8C"><span class="toc-text">3.2 片上多曝光 HDR（DOL-HDR &#x2F; Staggered HDR）时序边界</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-%E7%89%87%E4%B8%8A-PDAF-%E5%83%8F%E7%B4%A0%EF%BC%88Shielded-x2F-2%C3%971-OCL-x2F-Dual-PD%EF%BC%89"><span class="toc-text">3.3 片上 PDAF 像素（Shielded &#x2F; 2×1 OCL &#x2F; Dual-PD）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E8%AF%BB%E5%87%BA%E9%93%BE%E8%B7%AF%E4%B8%8E%E7%B2%BE%E7%BB%86%E5%99%AA%E5%A3%B0%E5%88%86%E8%A7%A3"><span class="toc-text">4. 读出链路与精细噪声分解</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E5%88%97%E5%B9%B6%E8%A1%8C%E8%AF%BB%E5%87%BA%E6%9E%B6%E6%9E%84%E4%B8%8E-ADC-%E6%9D%83%E8%A1%A1"><span class="toc-text">4.1 列并行读出架构与 ADC 权衡</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-%E5%99%AA%E5%A3%B0%E7%9A%84%E6%B7%B1%E5%BA%A6%E7%89%A9%E7%90%86%E5%88%86%E8%A7%A3%EF%BC%88%E6%97%B6%E5%9F%9F%E9%9A%8F%E6%9C%BA-vs-%E7%A9%BA%E5%9F%9F%E5%9B%BA%E5%AE%9A%EF%BC%89"><span class="toc-text">4.2 噪声的深度物理分解（时域随机 vs 空域固定）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-EMVA-1288-%E5%AE%9A%E9%87%8F%E6%A0%87%E5%AE%9A%E4%B8%8E%E5%85%89%E5%AD%90%E8%BD%AC%E7%A7%BB%E6%9B%B2%E7%BA%BF%EF%BC%88PTC%EF%BC%89"><span class="toc-text">5. EMVA 1288 定量标定与光子转移曲线（PTC）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-%E7%90%86%E8%AE%BA%E6%8E%A8%E5%AF%BC%EF%BC%9A%E4%BB%8E%E7%BA%BF%E6%80%A7%E4%BF%A1%E5%8F%B7%E5%88%B0%E5%9D%87%E5%80%BC%E2%80%93%E6%96%B9%E5%B7%AE%E7%9B%B4%E7%BA%BF"><span class="toc-text">5.1 理论推导：从线性信号到均值–方差直线</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-2-%E6%A0%87%E5%87%86%E6%B5%8B%E9%87%8F%E4%B8%8E%E5%8F%8C%E5%B8%A7%E5%B7%AE%E5%88%86%E6%B6%88-FPN-%E6%AD%A5%E9%AA%A4"><span class="toc-text">5.2 标准测量与双帧差分消 FPN 步骤</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99%E4%B8%8E%E8%BF%94%E5%9B%9E%E5%85%A5%E5%8F%A3"><span class="toc-text">参考资料与返回入口</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2026/12/12/ISP-01-%E4%B8%80%E4%B8%AA%E5%85%89%E5%AD%90%E7%9A%84%E6%97%85%E8%A1%8C/" title="ISP 01 · 一个光子的旅行：从光源到 RAW 的全链路直觉"><img src="/images/isp/stage1/00_photon_relay_journey_map.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="ISP 01 · 一个光子的旅行：从光源到 RAW 的全链路直觉"/></a><div class="content"><a class="title" href="/2026/12/12/ISP-01-%E4%B8%80%E4%B8%AA%E5%85%89%E5%AD%90%E7%9A%84%E6%97%85%E8%A1%8C/" title="ISP 01 · 一个光子的旅行：从光源到 RAW 的全链路直觉">ISP 01 · 一个光子的旅行：从光源到 RAW 的全链路直觉</a><time datetime="2026-12-12T10:50:00.000Z" title="发表于 2026-12-12 18:50:00">2026-12-12</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/12/ISP-01-%E4%B8%80%E4%B8%AA%E5%85%89%E5%AD%90%E7%9A%84%E6%97%85%E8%A1%8C-%E9%99%84%E6%96%87/" title="ISP 01 附文 · 光物理、辐射度量、光学 MTF 与光子预算（A0–A14）"><img src="/images/isp/stage1/01_four_light_models.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="ISP 01 附文 · 光物理、辐射度量、光学 MTF 与光子预算（A0–A14）"/></a><div class="content"><a class="title" href="/2026/12/12/ISP-01-%E4%B8%80%E4%B8%AA%E5%85%89%E5%AD%90%E7%9A%84%E6%97%85%E8%A1%8C-%E9%99%84%E6%96%87/" title="ISP 01 附文 · 光物理、辐射度量、光学 MTF 与光子预算（A0–A14）">ISP 01 附文 · 光物理、辐射度量、光学 MTF 与光子预算（A0–A14）</a><time datetime="2026-12-12T10:40:00.000Z" title="发表于 2026-12-12 18:40:00">2026-12-12</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/12/ISP-01-%E9%99%84%E4%BB%B601-%E7%83%AD%E8%BE%90%E5%B0%84%E4%B8%8E%E8%BF%91%E7%BA%A2%E5%A4%96/" title="ISP 01 附件01 · 室温物体热辐射、红外光与近红外成像边界"><img src="/images/isp/stage1/01_thermal_vs_nir_imaging.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="ISP 01 附件01 · 室温物体热辐射、红外光与近红外成像边界"/></a><div class="content"><a class="title" href="/2026/12/12/ISP-01-%E9%99%84%E4%BB%B601-%E7%83%AD%E8%BE%90%E5%B0%84%E4%B8%8E%E8%BF%91%E7%BA%A2%E5%A4%96/" title="ISP 01 附件01 · 室温物体热辐射、红外光与近红外成像边界">ISP 01 附件01 · 室温物体热辐射、红外光与近红外成像边界</a><time datetime="2026-12-12T10:30:00.000Z" title="发表于 2026-12-12 18:30:00">2026-12-12</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/12/ISP-01-%E9%99%84%E4%BB%B602-CMOS%E5%9B%BE%E5%83%8F%E4%BC%A0%E6%84%9F%E5%99%A8/" title="ISP 01 附件02 · CMOS 图像传感器微架构、快门时序与 EMVA 1288 标定"><img src="/images/isp/stage1/02_pixel_4t_ppd_cds_well.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="ISP 01 附件02 · CMOS 图像传感器微架构、快门时序与 EMVA 1288 标定"/></a><div class="content"><a class="title" href="/2026/12/12/ISP-01-%E9%99%84%E4%BB%B602-CMOS%E5%9B%BE%E5%83%8F%E4%BC%A0%E6%84%9F%E5%99%A8/" title="ISP 01 附件02 · CMOS 图像传感器微架构、快门时序与 EMVA 1288 标定">ISP 01 附件02 · CMOS 图像传感器微架构、快门时序与 EMVA 1288 标定</a><time datetime="2026-12-12T10:20:00.000Z" title="发表于 2026-12-12 18:20:00">2026-12-12</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/12/ISP-01-%E9%99%84%E4%BB%B603-RAW%E5%9B%BE%E5%83%8F%E6%A0%BC%E5%BC%8F%E4%B8%8E%E6%A0%A1%E5%87%86/" title="ISP 01 附件03 · RAW 数据封装、MIPI 解包、黑电平与 PWL 线性化"><img src="/images/isp/stage1/03_raw_container_stride_trap.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="ISP 01 附件03 · RAW 数据封装、MIPI 解包、黑电平与 PWL 线性化"/></a><div class="content"><a class="title" href="/2026/12/12/ISP-01-%E9%99%84%E4%BB%B603-RAW%E5%9B%BE%E5%83%8F%E6%A0%BC%E5%BC%8F%E4%B8%8E%E6%A0%A1%E5%87%86/" title="ISP 01 附件03 · RAW 数据封装、MIPI 解包、黑电平与 PWL 线性化">ISP 01 附件03 · RAW 数据封装、MIPI 解包、黑电平与 PWL 线性化</a><time datetime="2026-12-12T10:10:00.000Z" title="发表于 2026-12-12 18:10:00">2026-12-12</time></div></div></div></div></div></div></main><footer id="footer"><div id="footer-wrap"><div class="copyright">&copy;2022 - 2026 By John noah</div><div class="footer_custom_text"><a target="_blank" rel="noopener" href="https://beian.miit.gov.cn/"><span>豫ICP备2022014207号</span></a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="浅色和深色模式转换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside_config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui/dist/fancybox.umd.min.js"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div><!-- hexo injector body_end start --><script defer src="/js/isp/isp_blog_init.js"></script><!-- hexo injector body_end end --></body></html>

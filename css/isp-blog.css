@@ -218,3 +218,40 @@ html[data-theme="dark"] {
   color: #ffffff;
   font-size: 12px;
 }
+
+/* Prevent wide tables, math formulas, or code tokens from causing horizontal page overflow on mobile */
+#post,
+#article-container {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+#article-container .table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+#article-container .isp-math-block {
+  max-width: 100%;
+}
+
+#article-container .inline-lab-card {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media screen and (max-width: 768px) {
+  #article-container .isp-math-inline .katex {
+    white-space: normal;
+  }
+
+  #article-container .isp-math-block .katex {
+    font-size: 0.96em;
+  }
+
+  #article-container code {
+    overflow-wrap: anywhere;
+  }
+}
